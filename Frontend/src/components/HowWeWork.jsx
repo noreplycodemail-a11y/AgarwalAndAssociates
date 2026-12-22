@@ -1,90 +1,302 @@
-import { Lightbulb, Box, Ruler, Building } from "lucide-react";
-import { useMemo } from "react";
+import React, { useState } from "react";
+import { Lightbulb, Box, Ruler, Building2, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import Reveal from "./Reveal";
 import bg from "../assets/banner2.jpg";
 
-const steps = [
-  { id: 1, title: "Concept Ready", icon: Box, description: "Laying the foundation with creative brainstorming." },
-  { id: 2, title: "Idea Works!", icon: Lightbulb, description: "Refining concepts to align with client vision." },
-  { id: 3, title: "Prototyping Ideas", icon: Ruler, description: "Creating detailed models and structural blueprints." },
-  { id: 4, title: "Execution", icon: Building, description: "Turning designs into reality with precision." },
+const STEPS = [
+  {
+    id: 1,
+    phase: "PHASE 01",
+    num: "01",
+    title: "Concept Ready",
+    icon: Box,
+    description:
+      "Laying the foundation with creative brainstorming, site study, and spatial goals.",
+    deliverables: ["Site Analysis", "Design Brief"],
+  },
+  {
+    id: 2,
+    phase: "PHASE 02",
+    num: "02",
+    title: "Idea Works!",
+    icon: Lightbulb,
+    description:
+      "Refining bold architectural concepts to align seamlessly with your vision and budget.",
+    deliverables: ["Moodboards", "Space Planning"],
+  },
+  {
+    id: 3,
+    phase: "PHASE 03",
+    num: "03",
+    title: "Prototyping Ideas",
+    icon: Ruler,
+    description:
+      "Creating detailed 3D visualizations, scale models, and precision CAD blueprints.",
+    deliverables: ["3D Renders", "CAD Blueprints"],
+  },
+  {
+    id: 4,
+    phase: "PHASE 04",
+    num: "04",
+    title: "Execution",
+    icon: Building2,
+    description:
+      "Turning approved designs into enduring landmarks with rigorous on-site supervision.",
+    deliverables: ["Site Supervision", "Handover"],
+  },
 ];
 
-
-const Step = ({ id, title, Icon, description, index }) => (
-  <div
-    className="text-center relative flex flex-col items-center"
-    data-aos="fade-up"
-    data-aos-delay={index * 300}
-  >
-    {/* Icon Container */}
-    <div className="w-24 h-24 group flex items-center border justify-center rounded-full transition-all duration-1000 border-primary  bg-transparenttext-white relative">
-      <Icon size={60} aria-hidden="true" />
-      {/* Number Badge */}
-      <div className="absolute top-0 -right-2 bg-black px-3 py-1 text-white font-bold rounded-full border border-primary transition-all duration-300 group-hover:-top-2 group-hover:right-0 group-hover:border-white ">
-        {id}
-      </div>
-    </div>
-    {/* Title & Description */}
-    <h3 className="font-semibold mt-3 lg:text-lg text-white">{title}</h3>
-    <p className="text-gray-200 lg:tracking-wide   text-sm mt-1 max-w-xs mx-auto lg:px-2">
-     {description}
-    </p>
-
-    {/* Arrow SVG (Hidden for last step) */}
-    {index !== steps.length - 1 && (
-      <svg
-        className="absolute lg:block hidden right-0 top-5 translate-y-1/2 translate-x-24"
-        xmlns="http://www.w3.org/2000/svg"
-        width="160"
-        height="54"
-        viewBox="0 0 222 74"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          fillRule="evenodd"
-          clipRule="evenodd"
-          d="M4.91203 36.6111C2.02591 33.9082 0.220762 29.7777 0.0017416 25.814C-0.0865733 24.2477 3.21286 24.23 3.30117 25.8105C3.68269 32.6723 8.76257 38.0708 15.6971 38.117C24.4622 38.1755 32.8205 33.1684 40.3477 28.6591C41.4967 27.9708 42.6264 27.294 43.7353 26.6486C44.7327 26.0686 45.7298 25.4874 46.727 24.9061C54.9619 20.1061 63.2067 15.3004 71.7523 11.071C86.8223 3.61254 104.729 -3.23508 121.643 1.63781C132.345 4.72203 142.002 12.6557 147.496 22.6486C150.745 21.1779 154.125 20.0024 157.594 19.1582C177.517 14.3101 204.111 18.5502 217.862 35.449C217.307 33.7876 216.752 32.1265 216.197 30.4654C215.342 27.9066 214.487 25.3479 213.632 22.7882C213.13 21.2787 215.956 21.3001 216.648 21.9962C216.772 22.1223 216.897 22.2475 217.021 22.3727C217.146 22.4979 217.27 22.623 217.394 22.7491C217.812 23.1711 217.697 23.5351 217.332 23.7912C218.015 25.8339 218.697 27.8762 219.38 29.9184C220.235 32.4758 221.089 35.0332 221.944 37.5915C222.368 38.8595 220.269 38.998 219.52 38.7494C218.889 38.5397 218.256 38.3414 217.622 38.1546C216.948 38.2781 216.187 38.1472 215.811 37.6553C215.811 37.6546 215.811 37.654 215.81 37.6534C211.85 36.6282 207.824 36.0459 203.694 35.9081C201.684 35.8406 201.67 33.7877 203.691 33.8587C207.011 33.969 210.279 34.3359 213.501 34.9629C209.117 30.3967 203.27 26.8807 197.675 24.436C182.458 17.7867 163.758 17.8936 148.648 24.9047C150.473 28.7676 151.678 32.8918 152.098 37.1296C153.352 49.7807 147.3 63.6854 136.501 70.6041C130.39 74.5216 119.124 76.6206 115.864 67.951C112.561 59.1748 118.941 48.2215 123.992 41.5053C129.457 34.2437 136.568 28.2276 144.613 24.0486C141.079 17.3498 135.6 11.5722 129.04 7.59041C113.493 -1.84637 94.9155 3.34616 79.4922 10.2435C70.9874 14.046 62.9744 18.7902 54.9673 23.5308C47.2462 28.1021 39.5307 32.6701 31.3853 36.3873C23.5111 39.9816 12.1574 43.3948 4.91203 36.6111ZM145.74 26.3625C135.254 32.0095 126.079 41.2227 121.18 52.1532C118.704 57.6831 115.238 70.1246 124.338 71.6128C135.837 73.4916 145.121 58.983 147.717 49.6812C149.949 41.6762 148.961 33.5704 145.74 26.3625Z"
-          fill="#7a7878"
-        />
-      </svg>
-    )}
-  </div>
-);
-
 export default function HowWeWork() {
-  const memoizedSteps = useMemo(() => steps, []);
+  const [activeStep, setActiveStep] = useState(0);
 
   return (
-    <div
-      className="text-center py-16 px-5 bg-black z-10 text-white"
-      data-aos="fade-up"
+    <section
+      aria-label="How We Work"
+      className="relative bg-[#09090b] text-white py-16 md:py-20 lg:py-24 border-t border-white/[0.06] overflow-hidden"
     >
+      {/* Subtle Blended Architectural Background */}
       <div
-        className="absolute inset-0"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-[0.09] grayscale"
+        style={{ backgroundImage: `url(${bg})` }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#09090b] via-[#09090b]/85 to-[#09090b]"
+      />
+
+      {/* Subtle Architectural Grid Overlay */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.04]"
         style={{
-          backgroundImage: `url(${bg})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          opacity: 0.2,
-          zIndex: -1,
+          backgroundImage:
+            "linear-gradient(to right, rgba(255,255,255,0.75) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.75) 1px, transparent 1px)",
+          backgroundSize: "72px 72px",
         }}
-      ></div>
-      <div className="px-4 container mx-auto">
-        <p className="lg:text-4xl text-3xl text-primary font-medium flex items-center justify-center gap-2">
-          {/* <span className="h-[2px] w-7 bg-primary"></span>  */}
-          How We Work{" "}
-          {/* <span className="h-[2px] w-7 bg-primary"></span> */}
-        </p>
-        <h2 className=" text-lg text-gray-300 mb-14 mt-2 messiri">
-          Take a tour of our work process
-        </h2>
+      />
+
+      {/* Ambient Crimson Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[280px] rounded-full bg-[#e61922]/[0.07] blur-[130px]"
+      />
+
+      <div className="relative z-10 container mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10 xl:px-12">
+        {/* Top Editorial Index Bar */}
+        <Reveal variant="fade" duration={600}>
+          <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-8 lg:mb-10">
+            <div className="flex items-center gap-3">
+              <span
+                className="inline-block w-8 h-[2px] bg-[#ef1c24]"
+                aria-hidden="true"
+              />
+              <span className="text-gray-300 text-xs sm:text-[13px] font-medium tracking-[0.2em] uppercase">
+                Our Process
+              </span>
+            </div>
+            <span className="text-xs font-mono tracking-[0.16em] text-white/35">
+              04 / HOW WE WORK
+            </span>
+          </div>
+        </Reveal>
+
+        {/* Header Row */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-12 lg:mb-14">
+          <Reveal variant="up" delay={60}>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.03em] text-white leading-[1.08]">
+              How We <span className="text-[#ef1c24]">Work</span>
+            </h2>
+          </Reveal>
+
+          <Reveal variant="up" delay={120}>
+            <p className="text-gray-400 text-sm sm:text-base max-w-md leading-relaxed">
+              A transparent, precision-driven workflow taking your vision from
+              initial sketch to built landmark.
+            </p>
+          </Reveal>
+        </div>
+
+        {/* Desktop Interactive Connected Timeline Track */}
+        <div
+          aria-hidden="true"
+          className="hidden lg:block relative h-px bg-white/10 mb-8"
+        >
+          <div
+            className="h-full bg-gradient-to-r from-[#e61922] via-[#ef1c24] to-[#ff4d54] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-[0_0_12px_rgba(239,28,36,0.7)]"
+            style={{ width: `${((activeStep + 1) / STEPS.length) * 100}%` }}
+          />
+          <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 grid grid-cols-4 gap-6">
+            {STEPS.map((step, idx) => {
+              const reached = idx <= activeStep;
+              return (
+                <div key={step.id} className="flex items-center pl-7">
+                  <span
+                    className={`w-3 h-3 rounded-full border-2 transition-all duration-300 ${
+                      reached
+                        ? "bg-[#ef1c24] border-[#ef1c24] shadow-[0_0_14px_rgba(239,28,36,0.9)] scale-110"
+                        : "bg-[#09090b] border-white/30"
+                    }`}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 4 Architectural Phase Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+          {STEPS.map((step, idx) => {
+            const Icon = step.icon;
+            const isActive = idx === activeStep;
+
+            return (
+              <Reveal
+                key={step.id}
+                variant="up"
+                delay={idx * 85}
+                duration={700}
+                className="h-full"
+              >
+                <div
+                  onMouseEnter={() => setActiveStep(idx)}
+                  onFocus={() => setActiveStep(idx)}
+                  onClick={() => setActiveStep(idx)}
+                  tabIndex={0}
+                  className={`group relative h-full flex flex-col p-6 xl:p-7 border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] backdrop-blur-sm overflow-hidden cursor-pointer ${
+                    isActive
+                      ? "bg-[#111115] border-[#ef1c24]/55 -translate-y-1.5 shadow-[0_24px_60px_-20px_rgba(239,28,36,0.4)]"
+                      : "bg-white/[0.025] border-white/10 hover:bg-[#111115] hover:border-[#ef1c24]/55 hover:-translate-y-1.5 hover:shadow-[0_24px_60px_-20px_rgba(239,28,36,0.4)]"
+                  }`}
+                >
+                  {/* Smooth Crimson Hover Color Overlay Sweep */}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#e61922]/30 via-[#e61922]/12 to-transparent transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isActive
+                        ? "opacity-100 translate-y-0"
+                        : "opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0"
+                    }`}
+                  />
+                  {/* Ambient Top-Right Warm Crimson Spotlight on Hover */}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-[#ef1c24]/25 blur-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isActive
+                        ? "opacity-100 scale-110"
+                        : "opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-110"
+                    }`}
+                  />
+                  {/* Corner Architectural L-Ticks */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-0 left-0 w-3 h-3 border-t border-l transition-colors duration-300 ${
+                      isActive
+                        ? "border-[#ef1c24]"
+                        : "border-white/25 group-hover:border-[#ef1c24]"
+                    }`}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`absolute bottom-0 right-0 w-3 h-3 border-b border-r transition-colors duration-300 ${
+                      isActive
+                        ? "border-[#ef1c24]"
+                        : "border-white/25 group-hover:border-[#ef1c24]"
+                    }`}
+                  />
+
+                  {/* Oversized Ghost Step Watermark */}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none select-none absolute top-3 right-5 text-6xl font-bold leading-none tracking-tight transition-colors duration-300 ${
+                      isActive
+                        ? "text-[#ef1c24]/[0.14]"
+                        : "text-white/[0.04] group-hover:text-[#ef1c24]/[0.10]"
+                    }`}
+                  >
+                    {step.num}
+                  </span>
+
+                  {/* Icon Badge */}
+                  <div
+                    className={`relative z-10 w-12 h-12 rounded-xl border flex items-center justify-center mb-6 transition-all duration-300 ${
+                      isActive
+                        ? "bg-[#e61922] border-[#e61922] text-white shadow-[0_10px_28px_-6px_rgba(230,25,34,0.7)]"
+                        : "bg-[#ef1c24]/[0.07] border-[#ef1c24]/30 text-[#ef1c24] group-hover:bg-[#e61922] group-hover:border-[#e61922] group-hover:text-white"
+                    }`}
+                  >
+                    <Icon size={22} strokeWidth={1.65} />
+                  </div>
+
+                  {/* Phase Label */}
+                  <span
+                    className={`relative z-10 text-[11px] font-mono tracking-[0.18em] mb-2 transition-colors duration-300 ${
+                      isActive ? "text-[#ff4d54]" : "text-gray-500 group-hover:text-[#ff4d54]"
+                    }`}
+                  >
+                    {step.phase}
+                  </span>
+
+                  {/* Step Title */}
+                  <h3 className="relative z-10 text-xl font-bold text-white tracking-tight mb-3">
+                    {step.title}
+                  </h3>
+
+                  {/* Description */}
+                  <p className="relative z-10 text-sm text-gray-300/85 group-hover:text-gray-200 leading-relaxed mb-6 flex-grow transition-colors duration-300">
+                    {step.description}
+                  </p>
+
+                  {/* Micro Deliverable Tags */}
+                  <div className="relative z-10 pt-4 border-t border-white/10 group-hover:border-white/20 flex flex-wrap gap-2 transition-colors duration-300">
+                    {step.deliverables.map((tag) => (
+                      <span
+                        key={tag}
+                        className={`text-[10px] font-medium tracking-[0.12em] uppercase border px-2.5 py-1 transition-all duration-300 ${
+                          isActive
+                            ? "text-white bg-[#ef1c24]/15 border-[#ef1c24]/40"
+                            : "text-gray-300 bg-white/[0.04] border-white/10 group-hover:text-white group-hover:bg-[#ef1c24]/15 group-hover:border-[#ef1c24]/40"
+                        }`}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Bottom Active Red Accent Line */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute bottom-0 left-0 h-[2px] bg-[#ef1c24] transition-all duration-300 ${
+                      isActive ? "w-full" : "w-0 group-hover:w-full"
+                    }`}
+                  />
+                </div>
+              </Reveal>
+            );
+          })}
+        </div>
+
+        {/* Minimal Bottom Action Strip */}
+        <Reveal variant="up" delay={200}>
+          <div className="mt-10 lg:mt-12 pt-7 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <p className="text-sm sm:text-base text-gray-400">
+              Ready to take your project from{" "}
+              <span className="text-white font-medium">Concept</span> to{" "}
+              <span className="text-white font-medium">Reality</span>?
+            </p>
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-semibold tracking-[0.12em] uppercase text-white hover:text-[#ef1c24] transition-colors group"
+            >
+              <span>Start Your Project</span>
+              <span className="w-8 h-8 rounded-full border border-white/25 group-hover:border-[#ef1c24] group-hover:bg-[#e61922] group-hover:text-white flex items-center justify-center transition-all duration-200">
+                <ArrowRight size={14} />
+              </span>
+            </Link>
+          </div>
+        </Reveal>
       </div>
-      <div className="grid lg:grid-cols-4 grid-cols-2 gap-6 container mx-auto">
-        {memoizedSteps.map(({ id, title, icon, description }, index) => (
-          <Step key={id} id={id} title={title} Icon={icon} index={index} description={description} />
-        ))}
-      </div>
-    </div>
+    </section>
   );
 }

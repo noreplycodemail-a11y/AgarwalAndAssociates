@@ -1,241 +1,175 @@
-// import React, { useState, useEffect } from "react";
-// import { ArrowRight, Award, Users, Clock, ChevronDown } from "lucide-react";
-// import InquiryModal from "./InquiryModal";
-// import { Link } from "react-router-dom";
-// import first from '../assets/banner/1.webp'
-// import second from '../assets/banner/2.webp'
-// import third from '../assets/banner/3.webp'
-// export default function HeroSection() {
-//   const [currentSlide, setCurrentSlide] = useState(0);
-//   const [isVisible, setIsVisible] = useState(false);
-  
-//   // Featured projects with Lorem Picsum images
-//   const featuredProjects = [
-//     {
-//       id: 1,
-//       imageUrl: third
-//     },
-//     {
-//       id: 2,
-//       imageUrl: second
-//     },
-//     {
-//       id: 3,
-//       imageUrl: first
-//     }
-//   ];
-
-//   // Auto-rotate slides
-//   useEffect(() => {
-//     setIsVisible(true);
-    
-//     const slideInterval = setInterval(() => {
-//       setCurrentSlide((prev) => (prev + 1) % featuredProjects.length);
-//     }, 5000);
-    
-//     return () => clearInterval(slideInterval);
-//   }, []);
-
-//   // Stats for the firm
-//   const stats = [
-//     { icon: <Clock size={20} />, value: "25+", label: "Years Experience" },
-//     { icon: <Award size={20} />, value: "120+", label: "Projects Completed" },
-//     { icon: <Users size={20} />, value: "45+", label: "Team Members" },
-//   ];
-
-//   const [modalOpen, setModalOpen] = useState(false);
-//   return (
-//     <>
-//     <InquiryModal isOpen={modalOpen} closeModal={() => setModalOpen(false)} />
-//     <div className="relative h-screen w-full overflow-hidden">
-//       {/* Background Slider */}
-//       <div className="absolute inset-0 w-full h-full">
-//         {featuredProjects.map((project, index) => (
-//           <div
-//             key={project.id}
-//             className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ${
-//               index === currentSlide ? "opacity-100" : "opacity-0"
-//             }`}
-//           >
-//             <div className="absolute inset-0 bg-black/40 z-10" />
-//             <img
-//             loading="eager"
-//               src={project.imageUrl}
-//               alt={project.title}
-//               className="object-cover  w-full h-full"
-//             />
-//           </div>
-//         ))}
-//       </div>
-
-//       {/* Content Container */}
-//       <div className="relative z-20 h-full">
-//         <div className="container mx-auto lg:mt-10 px-4 lg:px-8 h-full flex flex-col justify-center">
-//           {/* Animated text content */}
-//           <div 
-//             className={`max-w-3xl mt-12 transition-all duration-1000 transform translate-y-0 opacity-100 `}
-//           >
-//             <h2 className="text-white text-lg md:text-xl font-light mb-2 tracking-wider">
-//               AGARWAL & ASSOCIATES
-//             </h2>
-//             <h1 className="text-white text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
-//                 Crafting <span className="relative">
-//                   <span className="relative z-10">Architectural</span>
-//                   <span className="absolute bottom-2 left-0 w-full h-4 bg-black/70 -rotate-1 z-0"></span>
-//                 </span> Excellence
-//               </h1>
-//             <p className="text-gray-200 text-lg md:text-xl mb-8 max-w-2xl">
-//               We transform visions into iconic structures, blending aesthetic brilliance with functional design to create spaces that inspire.
-//             </p>
-
-//             {/* CTA Buttons */}
-//             <div className="flex flex-col sm:flex-row gap-4 mb-10">
-//               <Link aria-label="Projects" to='/projects' className="px-6 py-3 bg-black hover:bg-black text-slate-200 font-medium rounded flex items-center justify-center transition-all group">
-//                 Explore Our Projects
-//                 <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />
-//               </Link>
-//               <button aria-label="get a consultation"  onClick={() => setModalOpen(true)} className="px-6 py-3 bg-transparent hover:bg-white/10 text-white border border-white/50 font-medium rounded transition-all">
-//                 Get a Consultation
-//               </button>
-//             </div>
-
-            
-//           </div>
-//         </div>
-//       </div>
-
-//       {/* Slide Navigation Dots */}
-//       <div className="absolute hidden lg:block bottom-32 right-8 z-30">
-//         <div className="flex flex-col gap-2">
-//           {featuredProjects.map((_, index) => (
-//             <button
-//               key={index}
-//               onClick={() => setCurrentSlide(index)}
-//               className={`w-2 h-8 rounded-full transition-all ${
-//                 index === currentSlide ? "bg-primary" : "bg-white/30 h-2"
-//               }`}
-//               aria-label={`Go to project slide ${index + 1}`}
-//             />
-//           ))}
-//         </div>
-//       </div>
-//     </div>
-//     </>
-//   );
-// }
-
-
-
 import React, { useState, useEffect } from "react";
-import { ArrowRight, Award, Users, Clock } from "lucide-react";
-import InquiryModal from "./InquiryModal";
+import { ArrowRight, Play, X } from "lucide-react";
 import { Link } from "react-router-dom";
-import heroVideo from '../assets/hero.mp4'
-export default function VideoHeroSection() {
-  const [isVisible, setIsVisible] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
+import heroBg from "../assets/banner/hero-dark-model.jpg";
 
-  // Stats for the firm
-  const stats = [
-    { icon: <Clock size={20} />, value: "25+", label: "Years Experience" },
-    { icon: <Award size={20} />, value: "120+", label: "Projects Completed" },
-    { icon: <Users size={20} />, value: "45+", label: "Team Members" },
-  ];
+const HERO_VIDEO_URL =
+  "https://res.cloudinary.com/diz0v7rws/video/upload/v1756900382/asuyempwma2hzyrrcwid.mp4";
+
+export default function HeroSection() {
+  const [isVisible, setIsVisible] = useState(false);
+  const [isVideoOpen, setIsVideoOpen] = useState(false);
 
   useEffect(() => {
-    setIsVisible(true);
+    const raf = requestAnimationFrame(() => setIsVisible(true));
+    return () => cancelAnimationFrame(raf);
   }, []);
 
+  useEffect(() => {
+    if (!isVideoOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setIsVideoOpen(false);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isVideoOpen]);
+
+  const stats = [
+    { value: "500+", label: "Projects" },
+    { value: "20+", label: "Years Experience" },
+    { value: "100%", label: "Client Satisfaction" },
+  ];
+
   return (
-    <>
-      <InquiryModal isOpen={modalOpen} closeModal={() => setModalOpen(false)} />
-      <div className="relative lg:h-screen h-[95vh] w-full overflow-hidden">
-        {/* Video Background */}
-        <div className="absolute inset-0 w-full h-full">
-          <div className="absolute inset-0 bg-black/10 z-10" />
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="object-cover w-full h-full"
-          >
-            <source 
-              // src={heroVideo}
-              src="https://res.cloudinary.com/diz0v7rws/video/upload/v1756900382/asuyempwma2hzyrrcwid.mp4"
-              type="video/mp4" 
-            />
-            Your browser does not support the video tag.
-          </video>
+    <div className="bg-[#09090b]">
+      <section
+        aria-label="Hero"
+        className="relative w-full h-[100svh] min-h-[600px] max-h-[960px] bg-[#0a0a0b] rounded-b-[2rem] sm:rounded-b-[2.75rem] lg:rounded-b-[3.5rem] border-b border-white/10 overflow-hidden flex items-center"
+      >
+        {/* Background Visual Layer */}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <img
+            src={heroBg}
+            alt="Luxury modern two-story architectural villa scale model with warm interior lighting"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="w-full h-full object-cover object-[72%_center] lg:object-[66%_center]"
+          />
+          {/* Clean Left Gradient for Crisp Text Contrast */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#09090a] via-[#09090a]/75 md:via-[#09090a]/55 to-transparent w-full lg:w-[68%]" />
+          {/* Subtle Top & Bottom Vignettes */}
+          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/65 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/90 to-transparent" />
         </div>
 
-        {/* Content Container */}
-        <div className="relative mt-12 z-20 h-full flex items-center justify-center">
-          <div className="container px-4 lg:px-8 text-center max-w-4xl mx-auto">
-            {/* Animated text content */}
-            <div className={`transition-all mt-20 duration-1000 transform ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
-              <h2 className="text-white text-lg md:text-xl font-light mb-2 tracking-wider">
-                AGARWAL & ASSOCIATES
-              </h2>
-              <h1 className="text-white text-5xl md:text-6xl lg:text-6xl font-bold mb-6 leading-tight">
-                Crafting <span className="relative inline-block">
-                  <span className="relative z-10">Architectural</span>
-                  <span className="absolute bottom-2 left-0 w-full h-4 bg-black/70 -rotate-1 z-0"></span>
-                </span> Excellence
-              </h1>
-              <p className="hidden lg:block text-gray-200 text-lg md:text-xl mb-8 mx-auto">
-                We transform visions into iconic structures, blending aesthetic brilliance with functional design to create spaces that inspire.
-              </p>
-
-              {/* CTA Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4 mb-10 justify-center">
-                <Link 
-                  aria-label="Projects" 
-                  to='/projects' 
-                  className="px-8 py-4 bg-black/10 border hover:bg-black/40 text-white font-medium flex items-center justify-center transition-all group"
-                >
-                  Explore Our Projects
-                  <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />
-                </Link>
-                <a href="#services" 
-                  aria-label="get a consultation"  
-                  className="px-8 py-4 bg-transparent hover:bg-white/10 text-white border border-white/50 font-medium  transition-all"
-                >
-                  Explore Our Services
-                </a>
+        {/* Minimal Hero Content */}
+        <div className="relative z-10 w-full pt-20 pb-8">
+          <div className="container mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10 xl:px-12">
+            <div
+              className={`max-w-[660px] transition-all duration-700 ease-out transform ${
+                isVisible
+                  ? "translate-y-0 opacity-100"
+                  : "translate-y-5 opacity-0"
+              }`}
+            >
+              {/* Minimal Eyebrow */}
+              <div className="flex items-center gap-3 mb-5">
+                <span
+                  className="inline-block w-8 h-[2px] bg-[#ef1c24]"
+                  aria-hidden="true"
+                />
+                <span className="text-gray-300 text-xs sm:text-[13px] font-medium tracking-[0.2em] uppercase">
+                  Design &bull; Plan &bull; Build
+                </span>
               </div>
 
-              {/* Stats Row */}
-              {/* <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
-                {stats.map((stat, index) => (
-                  <div 
-                    key={index} 
-                    className="flex items-center justify-center bg-black/30 backdrop-blur-sm border border-white/10 rounded-lg p-4 transition-all hover:bg-black/40"
-                  >
-                    <div className="mr-3 text-red-400">
-                      {stat.icon}
+              {/* Clean 2-Line Headline */}
+              <h1 className="text-[2.4rem] sm:text-5xl lg:text-[3.35rem] xl:text-[3.9rem] font-bold leading-[1.08] tracking-[-0.025em]">
+                <span className="block text-white lg:whitespace-nowrap">
+                  Crafting Architectural
+                </span>
+                <span className="block text-[#ef1c24] mt-1">Excellence</span>
+              </h1>
+
+              {/* Short Subtitle */}
+              <p className="text-gray-300/95 text-[15px] sm:text-base lg:text-[17px] leading-relaxed max-w-[430px] mt-5">
+                We turn ideas into iconic structures, blending innovation with
+                timeless design.
+              </p>
+
+              {/* Minimal CTA Row */}
+              <div className="flex flex-wrap items-center gap-6 mt-8">
+                <Link
+                  to="/projects"
+                  className="inline-flex items-center gap-2.5 bg-[#e61922] hover:bg-[#cc151d] text-white text-sm font-medium tracking-wide px-6 py-3.5 transition-all duration-200 group"
+                >
+                  <span>Explore Our Projects</span>
+                  <ArrowRight
+                    size={16}
+                    className="transition-transform duration-200 group-hover:translate-x-1"
+                  />
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => setIsVideoOpen(true)}
+                  className="inline-flex items-center gap-3 text-gray-200 hover:text-white text-sm font-medium tracking-wide group cursor-pointer transition-colors"
+                >
+                  <span className="w-10 h-10 rounded-full border border-white/40 group-hover:border-[#ef1c24] flex items-center justify-center transition-colors">
+                    <Play size={13} className="fill-white text-white ml-0.5" />
+                  </span>
+                  <span>Watch Our Work</span>
+                </button>
+              </div>
+
+              {/* Clean Hairline Stats Row */}
+              <div className="mt-10 lg:mt-12 pt-6 border-t border-white/15 max-w-[460px]">
+                <div className="grid grid-cols-3 gap-6">
+                  {stats.map((stat) => (
+                    <div key={stat.label}>
+                      <div className="text-white font-semibold text-xl sm:text-2xl tracking-tight leading-none">
+                        {stat.value}
+                      </div>
+                      <div className="text-gray-400 text-[11px] sm:text-xs tracking-wide mt-1.5">
+                        {stat.label}
+                      </div>
                     </div>
-                    <div className="text-left">
-                      <div className="text-white font-bold text-2xl">{stat.value}</div>
-                      <div className="text-gray-300 text-sm">{stat.label}</div>
-                    </div>
-                  </div>
-                ))}
-              </div> */}
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Scroll Indicator */}
-        {/* <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 z-30">
-          <div className="flex flex-col items-center">
-            <span className="text-white text-sm mb-2">Scroll Down</span>
-            <div className="w-6 h-10 border-2 border-white/50 rounded-full flex justify-center p-1">
-              <div className="w-1 h-2 bg-white rounded-full animate-bounce mt-1"></div>
-            </div>
+      {/* Video Showcase Modal */}
+      {isVideoOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Agarwal & Associates Work Showcase Video"
+          onClick={() => setIsVideoOpen(false)}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-5xl overflow-hidden bg-black border border-white/15 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setIsVideoOpen(false)}
+              aria-label="Close video"
+              className="absolute top-3 right-3 z-10 w-10 h-10 bg-black/75 hover:bg-[#e61922] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X size={20} />
+            </button>
+            <video
+              src={HERO_VIDEO_URL}
+              controls
+              autoPlay
+              playsInline
+              className="w-full aspect-video object-cover bg-black"
+            >
+              Your browser does not support the video tag.
+            </video>
           </div>
-        </div> */}
-      </div>
-    </>
+        </div>
+      )}
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import './App.css';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Header from './components/Header';
@@ -12,6 +12,7 @@ import TeamDetailPage from './pages/TeamDetailPage';
 import OurTeam from './pages/OurTeam';
 import CookieBanner from './cookie/CookieBanner';
 import Appointment from './components/Appointment';
+import CursorLight from './components/CursorLight';
 
 // Lazy loaded pages
 const BlogPage = lazy(() => import('./pages/BlogPage'));
@@ -33,10 +34,16 @@ const Spinner = () => (
 );
 
 function App() {
+  const [isConsultingOpen, setIsConsultingOpen] = useState(false);
+
   return (
     <BrowserRouter>
-      <Header />
-      <Appointment/>
+      <CursorLight />
+      <Header onOpenConsulting={() => setIsConsultingOpen(true)} />
+      <Appointment
+        isOpen={isConsultingOpen}
+        onClose={() => setIsConsultingOpen(false)}
+      />
         <CookieBanner />
       <ScrollToTop />
       <Suspense fallback={<Spinner />}>

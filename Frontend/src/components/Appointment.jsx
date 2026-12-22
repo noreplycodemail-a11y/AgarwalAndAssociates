@@ -15,9 +15,12 @@ import {
 } from "lucide-react";
 import axios from "axios";
 
-export default function Appointment() {
+export default function Appointment({ isOpen = false, onClose }) {
   const backend_url = import.meta.env.VITE_BACKEND_URL;
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const isModalOpen = isOpen;
+  const closeModal = () => {
+    if (onClose) onClose();
+  };
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -147,26 +150,17 @@ console.log(response)
     });
     setErrors({});
     setIsSubmitted(false);
-    setIsModalOpen(false);
+    closeModal();
   };
+
+  if (!isModalOpen) return null;
 
   return (
     <div>
-      <div className="fixed -right-20 top-1/2 transform -translate-y-1/2 z-50 rotate-90">
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white
-           px-3 py-2 rounded-full shadow-2xl transform transition-all duration-300 flex items-center"
-        >
-          <Calendar className="h-5 w-5 mr-2" />
-          <span className="font-semibold">Book Free Consulting</span>
-        </button>
-      </div>
-
       {isModalOpen && (
         <div
-          onClick={() => setIsModalOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+          onClick={closeModal}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -179,7 +173,7 @@ console.log(response)
                     Let's Discuss Your Project
                   </h2>
                   <button
-                    onClick={() => setIsModalOpen(false)}
+                    onClick={closeModal}
                     className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                   >
                     <X className="h-6 w-6 text-gray-500" />

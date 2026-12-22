@@ -3,13 +3,18 @@ import {Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchBlogData } from "../redux/dataSlice";
 import Breadcrumb from "../components/Breadcrumb";
+import localBlogData from "../Data/BlogData";
 
-const formattedDate = (date) =>
-  new Date(date).toLocaleDateString("en-GB", {
+const formattedDate = (date) => {
+  if (!date) return "";
+  const dt = new Date(date);
+  if (Number.isNaN(dt.getTime())) return String(date);
+  return dt.toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
   });
+};
 
 const BlogDetailPage = () => {
   const { slug } = useParams();
@@ -20,13 +25,17 @@ const BlogDetailPage = () => {
     if (!blogData.length) dispatch(fetchBlogData());
   }, [dispatch, blogData.length]);
 
-  const blog = blogData.find((item) => item.slug === slug);
-  const relatedBlogs = blogData.filter((item) => item.slug !== blog?.slug);
+  const allBlogs =
+    Array.isArray(blogData) && blogData.length > 0 ? blogData : localBlogData;
+  const blog =
+    allBlogs.find((item) => item.slug === slug) ||
+    localBlogData.find((item) => item.slug === slug);
+  const relatedBlogs = allBlogs.filter((item) => item.slug !== blog?.slug);
 
-  if (status === "loading")
+  if (status === "loading" && !blog)
     return <div className="text-neutral-800 text-xl my-24  font-semibold text-center">Loading...</div>;
 
-  if (error)
+  if (error && !blog)
     return <div className="text-red-600 text-xl  my-24 font-semibold text-center">{error}</div>;
 
   if (!blog)
@@ -50,13 +59,13 @@ const BlogDetailPage = () => {
           <div className="border rounded-2xl border-gray-300 p-4 bg-gray-50">
 
           <img
-            src={blog.imageUrl}
+            src={blog.imageUrl || blog.image}
             alt={blog.title}
-            className="w-full h-[380px]  rounded-2xl shadow-md"
+            className="w-full h-[380px] object-cover rounded-2xl shadow-md"
             />
             </div>
           <div className="flex justify-between">
-          <p className="text-neutral-700 text-sm mt-4">{formattedDate(blog.updatedAt)}</p>
+          <p className="text-neutral-700 text-sm mt-4">{formattedDate(blog.updatedAt || blog.date)}</p>
           <p className="text-neutral-700 text-sm mt-4">{blog.category}</p>
 
           </div>
@@ -68,8 +77,8 @@ const BlogDetailPage = () => {
 
           {/* Back to Blogs Button */}
           <Link
-            to="/blogs"
-            className="mt-6 inline-block bg-primary-btn text-white px-6 py-3 hover:bg-[#7A5F4D] transition-all duration-300"
+            to="/blog"
+            className="mt-6 inline-block bg-gray-950 text-white px-6 py-3 hover:bg-[#e61922] transition-all duration-300"
           >
             Back to Blogs
           </Link>
@@ -89,11 +98,11 @@ const BlogDetailPage = () => {
                   className="block p-4  border border-neutral-100 shadow-md hover:shadow-lg transition-all duration-300"
                 >
                   <img
-                    src={relatedBlog.imageUrl}
+                    src={relatedBlog.imageUrl || relatedBlog.image}
                     alt={relatedBlog.title}
-                    className="w-full h-28 object-contain bg-white border border-gray-100"
+                    className="w-full h-28 object-cover bg-white border border-gray-100"
                   />
-                  <p className="text-neutral-500 text-sm mt-2">{formattedDate(relatedBlog.updatedAt)}</p>
+                  <p className="text-neutral-500 text-sm mt-2">{formattedDate(relatedBlog.updatedAt || relatedBlog.date)}</p>
                   <h3 className="text-lg font-semibold mt-1 line-clamp-1">{relatedBlog.title}</h3>
                 </Link>
               ))

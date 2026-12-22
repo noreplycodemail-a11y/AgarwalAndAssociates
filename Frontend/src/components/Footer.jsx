@@ -1,271 +1,393 @@
-import { ChevronRight, Mail, MapPin, Phone } from "lucide-react";
-import { FaFacebook, FaLinkedin, FaPhone, FaXTwitter } from "react-icons/fa6";
+import React, { useEffect } from "react";
+import {
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+  Mail,
+  MapPin,
+  Phone,
+} from "lucide-react";
+import { FaFacebookF, FaLinkedinIn } from "react-icons/fa6";
 import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchBlogData } from "../redux/dataSlice";
 import BlogData from "../Data/BlogData";
 import cclogo from "../assets/ccogo-suhel.webp";
-import { useDispatch, useSelector } from "react-redux";
-import { useEffect } from "react";
-import { fetchBlogData } from "../redux/dataSlice";
-const Footer = () => {
+import logoLight from "../assets/logo-light.png";
+import Reveal from "./Reveal";
+
+const QUICK_LINKS = [
+  { label: "About Us", to: "/about" },
+  { label: "Our Services", to: "/services" },
+  { label: "Our Projects", to: "/projects" },
+  { label: "Our Blogs", to: "/blog" },
+  { label: "Contact Us", to: "/contact" },
+  { label: "Privacy Policy", to: "/privacy" },
+];
+
+const SERVICE_LINKS = [
+  { label: "Architectural Consultant", to: "/services/architectural-consultant" },
+  { label: "Interior Design", to: "/services/interior-design" },
+  { label: "Engineering Services", to: "/services/engineering-services" },
+  { label: "Project Management", to: "/services/project-management" },
+  { label: "Urban Planning", to: "/services/urban-planning" },
+  {
+    label: "Admin Login",
+    href: "https://architectrajnish.in/admin",
+    external: true,
+  },
+];
+
+export default function Footer() {
   const dispatch = useDispatch();
-  const { blogData, error, status } = useSelector((state) => state.data);
+  const { blogData } = useSelector((state) => state.data);
+
   useEffect(() => {
-    dispatch(fetchBlogData());
-  }, [dispatch]);
+    if (!Array.isArray(blogData) || blogData.length === 0) {
+      dispatch(fetchBlogData());
+    }
+  }, [dispatch, blogData]);
+
+  const latestBlogs = (
+    Array.isArray(blogData) && blogData.length > 0 ? blogData : BlogData
+  ).slice(0, 3);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
-    <>
-      <footer className="bg-black text-gray-200 lg:pt-14 md:pt-12 py-10 px-6">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {/* Quick Links */}
-          <div>
-            <h3 className="text-2xl font-semibold text-white mb-4 border-b pb-1 inline-block">
-              Quick Links
-            </h3>
-            <ul className="space-y-2">
-              <li>
-              <Link aria-label="about"
-                to="/about"
-                className=" block hover:underline cursor-pointer underline-offset-2 hover:tracking-wide"
-              >
-                <ChevronRight className="inline-block " />
-                About Us
-              </Link>
-              </li>
-              <li>
-              <Link aria-label="services"
-                to="/services"
-                className=" block hover:underline cursor-pointer underline-offset-2 hover:tracking-wide"
-              >
-                <ChevronRight className="inline-block " />
-                Our Services
-              </Link>
-              </li>
-              <li>
-              <Link aria-label=""
-                to="/projects"
-                className=" block hover:underline cursor-pointer underline-offset-2 hover:tracking-wide"
-              >
-                <ChevronRight className="inline-block " />
-                Our Projects
-              </Link>
-              </li>
-              <li>
+    <footer className="relative bg-[#070709] text-gray-300 border-t border-white/10 overflow-hidden">
+      {/* Subtle Background Architectural Grid */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.03]"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(255,255,255,0.75) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.75) 1px, transparent 1px)",
+          backgroundSize: "72px 72px",
+        }}
+      />
+
+      {/* Ambient Crimson Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[220px] rounded-full bg-[#e61922]/[0.08] blur-[120px]"
+      />
+
+      <div className="relative z-10 container mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10 xl:px-12 pt-10 lg:pt-12">
+        {/* Top Band: Brand Identity + Pre-Footer CTA */}
+        <Reveal variant="up" duration={700}>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-9 lg:pb-10 border-b border-white/10 items-center">
+            {/* Left: Brand */}
+            <div className="lg:col-span-5">
               <Link
-                to="/blog"
-                className=" block hover:underline cursor-pointer underline-offset-2 hover:tracking-wide"
+                to="/"
+                aria-label="Agarwal & Associates Home"
+                className="inline-flex items-center group mb-5"
               >
-                <ChevronRight className="inline-block " />
-                Our Blogs
+                <img
+                  src={logoLight}
+                  alt="Agarwal & Associates Logo"
+                  className="h-10 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+                <span
+                  className="mx-3.5 h-8 w-px bg-white/25"
+                  aria-hidden="true"
+                />
+                <span className="flex flex-col text-xs sm:text-[13px] font-bold tracking-[0.14em] leading-[1.2] text-white">
+                  <span>AGARWAL &amp;</span>
+                  <span className="text-gray-400">ASSOCIATES</span>
+                </span>
               </Link>
-              
-              </li>
-              <li>
-              <Link aria-label="Li"
-                to="/contact"
-                className=" block hover:underline cursor-pointer underline-offset-2 hover:tracking-wide"
-              >
-                <ChevronRight className="inline-block " />
-                Contact Us
-              </Link>
-              </li>
-              <li>
-              <Link aria-label="Li"
-                to="/privacy"
-                className=" block hover:underline cursor-pointer underline-offset-2 hover:tracking-wide"
-              >
-                <ChevronRight className="inline-block " />
-                Privacy Policy
-              </Link>
-              </li>
+
+              <p className="text-sm sm:text-[15px] text-gray-400 leading-relaxed max-w-md mb-6">
+                Crafting iconic residential, commercial, and institutional
+                landmarks across India since{" "}
+                <span className="text-white font-medium">1993</span> — blending
+                timeless architecture with human-centered engineering.
+              </p>
+
+              {/* Refined Social Buttons */}
+              <div className="flex items-center gap-3">
+                <a
+                  aria-label="Facebook"
+                  href="https://www.facebook.com/profile.php?id=100081272239706"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-10 h-10 rounded-full border border-white/15 bg-white/[0.03] hover:bg-[#e61922] hover:border-[#e61922] text-gray-200 hover:text-white flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5"
+                >
+                  <FaFacebookF size={14} />
+                </a>
+                <a
+                  aria-label="LinkedIn"
+                  href="https://www.linkedin.com/in/architectrajnishagarwal/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-10 h-10 rounded-full border border-white/15 bg-white/[0.03] hover:bg-[#e61922] hover:border-[#e61922] text-gray-200 hover:text-white flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5"
+                >
+                  <FaLinkedinIn size={15} />
+                </a>
+                <a
+                  aria-label="Call Us"
+                  href="tel:0522-4062110"
+                  className="w-10 h-10 rounded-full border border-white/15 bg-white/[0.03] hover:bg-[#e61922] hover:border-[#e61922] text-gray-200 hover:text-white flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5"
+                >
+                  <Phone size={15} />
+                </a>
+              </div>
+            </div>
+
+            {/* Right: Sculpted CTA Card */}
+            <div className="lg:col-span-7">
+              <div className="relative p-7 sm:p-8 xl:p-9 border border-white/12 bg-white/[0.025] backdrop-blur-sm overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 left-0 w-4 h-4 border-t border-l border-[#ef1c24]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-0 right-0 w-4 h-4 border-b border-r border-white/30"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-12 -bottom-12 w-40 h-40 rounded-full bg-[#e61922]/15 blur-2xl"
+                />
+
+                <div className="relative z-10">
+                  <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-[#ff4d54] mb-2">
+                    Start A Conversation
+                  </p>
+                  <h3 className="text-2xl sm:text-[1.75rem] font-bold text-white tracking-tight leading-snug">
+                    Let&apos;s design something{" "}
+                    <span className="text-[#ef1c24]">iconic</span> together.
+                  </h3>
+                </div>
+
+                <div className="relative z-10 flex flex-wrap items-center gap-3 shrink-0">
+                  <Link
+                    to="/contact"
+                    className="inline-flex items-center gap-2 bg-[#e61922] hover:bg-[#cc151d] text-white text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 transition-all duration-200 group"
+                  >
+                    <span>Get In Touch</span>
+                    <ArrowRight
+                      size={15}
+                      className="transition-transform duration-200 group-hover:translate-x-1"
+                    />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Middle Band: 4 Balanced Architectural Columns */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 py-9 lg:py-10">
+          {/* Quick Links */}
+          <div className="lg:col-span-2">
+            <h4 className="flex items-center gap-2.5 text-xs font-mono tracking-[0.2em] uppercase text-white mb-5">
+              <span className="w-4 h-[2px] bg-[#ef1c24]" aria-hidden="true" />
+              Quick Links
+            </h4>
+            <ul className="space-y-3">
+              {QUICK_LINKS.map((item) => (
+                <li key={item.label}>
+                  <Link
+                    to={item.to}
+                    className="group inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-all duration-200"
+                  >
+                    <span className="w-1 h-1 rounded-full bg-white/25 group-hover:bg-[#ef1c24] transition-colors" />
+                    <span className="group-hover:translate-x-0.5 transition-transform duration-200">
+                      {item.label}
+                    </span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           {/* Our Services */}
-          <div>
-            <h3 className="text-2xl font-semibold text-white mb-4 border-b pb-1 inline-block">
+          <div className="lg:col-span-3">
+            <h4 className="flex items-center gap-2.5 text-xs font-mono tracking-[0.2em] uppercase text-white mb-5">
+              <span className="w-4 h-[2px] bg-[#ef1c24]" aria-hidden="true" />
               Our Services
-            </h3>
-            <ul className="space-y-2">
-            <li>
-              <Link aria-label="Architectural Consultant"
-                to="/services/architectural-consultant"
-                className="block hover:underline cursor-pointer underline-offset-2 hover:tracking-wide"
-              >
-                <ChevronRight className="inline-block " />
-                Architectural Consultant
-              </Link>
-              </li>
-              <li>
-              <Link aria-label="Interior Design"
-                to="/services/interior-design"
-                className="block hover:underline cursor-pointer underline-offset-2 hover:tracking-wide"
-              >
-                <ChevronRight className="inline-block " />
-                Interior Design
-              </Link>
-              </li>
-              <li>
-              <Link aria-label=" Engineering Services"
-                to="/services/engineering-services"
-                className="block hover:underline cursor-pointer underline-offset-2 hover:tracking-wide"
-              >
-                <ChevronRight className="inline-block " />
-                Engineering Services
-              </Link>
-              </li>
-             
-              <li>
-              <Link aria-label="Project Management Services"
-                to="/services/project-management"
-                className="block hover:underline cursor-pointer underline-offset-2 hover:tracking-wide"
-              >
-                <ChevronRight className="inline-block " />
-                Project Management
-              </Link>
-              </li>
-              <li>
-              <Link aria-label="Urban Planning"
-                to="/services/urban-planning"
-                className="block hover:underline cursor-pointer underline-offset-2 hover:tracking-wide"
-              >
-                <ChevronRight className="inline-block " />
-                Urban Planning
-              </Link>
-              </li>
-              <li>
-              <a aria-label="Urban Planning"
-                href="https://architectrajnish.in/admin"
-                target="_blank"
-                className="block hover:underline cursor-pointer underline-offset-2 hover:tracking-wide"
-              >
-                <ChevronRight className="inline-block " />
-               Admin Login
-              </a>
-              </li>
+            </h4>
+            <ul className="space-y-3">
+              {SERVICE_LINKS.map((item) => (
+                <li key={item.label}>
+                  {item.external ? (
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-all duration-200"
+                    >
+                      <span className="w-1 h-1 rounded-full bg-white/25 group-hover:bg-[#ef1c24] transition-colors" />
+                      <span className="group-hover:translate-x-0.5 transition-transform duration-200">
+                        {item.label}
+                      </span>
+                      <ArrowUpRight
+                        size={13}
+                        className="opacity-50 group-hover:text-[#ef1c24] group-hover:opacity-100 transition-all"
+                      />
+                    </a>
+                  ) : (
+                    <Link
+                      to={item.to}
+                      className="group inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-all duration-200"
+                    >
+                      <span className="w-1 h-1 rounded-full bg-white/25 group-hover:bg-[#ef1c24] transition-colors" />
+                      <span className="group-hover:translate-x-0.5 transition-transform duration-200">
+                        {item.label}
+                      </span>
+                    </Link>
+                  )}
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Blog */}
-          <div>
-            <h3 className="text-2xl font-semibold text-white mb-4 border-b pb-1 inline-block">
+          {/* Latest Blogs */}
+          <div className="lg:col-span-3">
+            <h4 className="flex items-center gap-2.5 text-xs font-mono tracking-[0.2em] uppercase text-white mb-5">
+              <span className="w-4 h-[2px] bg-[#ef1c24]" aria-hidden="true" />
               Latest Blogs
-            </h3>
+            </h4>
             <div className="space-y-4">
-              {Array.isArray(blogData) &&
-                blogData.length > 0 &&
-                blogData?.slice(1, 4)?.map((blog, i) => (
-                  <Link aria-label="Blog-details"
-                    key={i}
-                    to={`/blog-detail/${blog.slug}`}
-                    className="flex items-start space-x-3 group cursor-pointer"
-                  >
+              {latestBlogs.map((blog, i) => (
+                <Link
+                  key={blog._id || blog.id || i}
+                  to={`/blog-detail/${blog.slug}`}
+                  className="group flex items-center gap-3.5 p-2 -mx-2 rounded-lg hover:bg-white/[0.04] transition-colors duration-200"
+                >
+                  <div className="w-16 h-14 shrink-0 overflow-hidden border border-white/10 bg-[#141418]">
                     <img
-                      src={blog.imageUrl}
-                      alt="news"
-                      className="w-14 aspect-square rounded group-hover:rounded-tl-2xl group-hover:rounded-br-2xl group-hove:scale-105 transition-all ease-in-out duration-500"
+                      src={blog.imageUrl || blog.image}
+                      alt={blog.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                     />
-                    <div>
-                      {/* <p className="text-sm text-gray-400"></p> */}
-                      <p className="font-semibold text-white line-clamp-2 group-hover:text-white/70">
-                        {blog.title}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-mono tracking-[0.14em] uppercase text-[#ff4d54] mb-0.5">
+                      {blog.category || "Article"}
+                    </p>
+                    <p className="text-sm font-medium text-gray-200 group-hover:text-white line-clamp-2 leading-snug transition-colors">
+                      {blog.title}
+                    </p>
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
 
           {/* Contact Us */}
-          <div>
-            <h3 className="text-2xl font-semibold text-white mb-4 border-b pb-2 inline-block">
+          <div className="lg:col-span-4 min-w-0">
+            <h4 className="flex items-center gap-2.5 text-xs font-mono tracking-[0.2em] uppercase text-white mb-5">
+              <span className="w-4 h-[2px] bg-[#ef1c24]" aria-hidden="true" />
               Contact Us
-            </h3>
-            <ul className="space-y-3">
+            </h4>
+            <ul className="space-y-4">
               <li>
-              <a aria-label="Phone number"
-                href="tel:0522 4062110"
-                target="_blank"
-                className="flex items-center space-x-3"
-              >
-                {/* <Phone size={18} className="self-center"/> <span>+91-9415113355</span> */}
-                <Phone size={18} className="self-center"/> <span>0522-4062110</span>
-              </a>
+                <a
+                  href="tel:05224062110"
+                  className="group flex items-start gap-3 text-sm text-gray-300 hover:text-white transition-colors"
+                >
+                  <span className="w-9 h-9 rounded-lg border border-white/12 bg-white/[0.03] group-hover:border-[#ef1c24]/50 group-hover:bg-[#ef1c24]/10 text-[#ef1c24] flex items-center justify-center shrink-0 transition-colors">
+                    <Phone size={15} />
+                  </span>
+                  <div className="pt-0.5">
+                    <p className="text-[10px] font-mono tracking-[0.14em] uppercase text-gray-500">
+                      Phone
+                    </p>
+                    <p className="font-medium mt-0.5">0522-4062110</p>
+                  </div>
+                </a>
               </li>
-              {/* <li>
-              <a aria-label="Phone number"
-                href="tel:9335221186"
-                target="_blank"
-                className="flex items-center space-x-3"
-              >
-                <Phone size={18} className="self-center"/> <span>+91-9335221186</span>
-              </a>
-              </li> */}
+
               <li>
-              <a aria-label="gmail"
-                href="mailto:associatesagarwallko@gmail.com"
-                target="_blank"
-                className="flex items-center space-x-3"
-              >
-                <Mail size={18} className="self-center"/> <span>associatesagarwallko@gmail.com </span>
-              </a>
+                <a
+                  href="mailto:associatesagarwallko@gmail.com"
+                  className="group flex items-start gap-3 text-sm text-gray-300 hover:text-white transition-colors min-w-0"
+                >
+                  <span className="w-9 h-9 rounded-lg border border-white/12 bg-white/[0.03] group-hover:border-[#ef1c24]/50 group-hover:bg-[#ef1c24]/10 text-[#ef1c24] flex items-center justify-center shrink-0 transition-colors">
+                    <Mail size={15} />
+                  </span>
+                  <div className="pt-0.5 min-w-0">
+                    <p className="text-[10px] font-mono tracking-[0.14em] uppercase text-gray-500">
+                      Email
+                    </p>
+                    <p className="font-medium mt-0.5 text-[13px] xl:text-sm sm:whitespace-nowrap">
+                      associatesagarwallko@gmail.com
+                    </p>
+                  </div>
+                </a>
               </li>
+
               <li>
-              <a aria-label="map"
-                href="https://maps.app.goo.gl/o5pdPpz7rtbvcN1N8"
-                target="_blank"
-                className="flex items-center space-x-3"
-              >
-                <MapPin size={20} className="self-center"/>{" "}
-                <span>
-                 HIG-42 Sector-E, Aliganj, Lucknow
-                </span>
-              </a>
-              </li>
-              <li>
-                <div className="flex space-x-3">
-                  <a aria-label="facebook"
-                    href="https://www.facebook.com/profile.php?id=100081272239706"
-                    target="_blank"
-                    className="p-2 bg-white hover:bg-white/70 hover:scale-105 hover:rotate-12 transition-all duration-300 rounded-full text-black"
-                  >
-                    <FaFacebook size={18} />
-                  </a>
-                 
-                  <a aria-label="Linkedin"
-                    href="https://www.linkedin.com/in/architectrajnishagarwal/"
-                    target="_blank"
-                    className="p-2 bg-white hover:bg-white/70 hover:scale-105 hover:rotate-12 transition-all duration-300 rounded-full text-black"
-                  >
-                    <FaLinkedin size={18} />
-                  </a>
-                  <a  aria-label="Phone"
-                    href="tel:0522-4062110"
-                    target="_blank"
-                    className="p-2 bg-white hover:bg-white/70 hover:scale-105 hover:rotate-12 transition-all duration-300 rounded-full text-black"
-                  >
-                    <FaPhone size={18} />
-                  </a>
-                </div>
+                <a
+                  href="https://maps.app.goo.gl/o5pdPpz7rtbvcN1N8"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group flex items-start gap-3 text-sm text-gray-300 hover:text-white transition-colors"
+                >
+                  <span className="w-9 h-9 rounded-lg border border-white/12 bg-white/[0.03] group-hover:border-[#ef1c24]/50 group-hover:bg-[#ef1c24]/10 text-[#ef1c24] flex items-center justify-center shrink-0 transition-colors">
+                    <MapPin size={15} />
+                  </span>
+                  <div className="pt-0.5">
+                    <p className="text-[10px] font-mono tracking-[0.14em] uppercase text-gray-500">
+                      Studio
+                    </p>
+                    <p className="mt-0.5 leading-snug">
+                      HIG-42 Sector-E, Aliganj, Lucknow
+                    </p>
+                  </div>
+                </a>
               </li>
             </ul>
           </div>
         </div>
-      </footer>
-      {/* Footer Bottom */}
-      <div className=" bg-black text-white  border-t border-gray-400 py-2 text-center flex lg:flex-row flex-col justify-center items-center">
-        <p className=" lg:text-sm text-xs px-2">
-          Copyright 2025 Agarwal & Associates || All Rights Reserved || Designed By
-        </p>
-        <Link  aria-label="Code Crafter" to="https://www.codecrafter.co.in/" target="_blank">
-          <img
-            src={cclogo}
-            className="lg:w-28 w-20 transition transform hover:scale-105"
-            alt="CodeCrafter Logo"
-          />
-        </Link>
-      </div>
-    </>
-  );
-};
 
-export default Footer;
+        {/* Bottom Legal & Credit Bar */}
+        <div className="border-t border-white/10 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-gray-500 text-center md:text-left">
+            &copy; {new Date().getFullYear()}{" "}
+            <span className="text-gray-300 font-medium">
+              Agarwal &amp; Associates
+            </span>
+            . All rights reserved.
+          </p>
+
+          <div className="flex items-center gap-2 text-xs text-gray-500">
+            <span>Designed by</span>
+            <a
+              aria-label="Code Crafter"
+              href="https://www.codecrafter.co.in/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center opacity-85 hover:opacity-100 transition-opacity"
+            >
+              <img
+                src={cclogo}
+                alt="CodeCrafter Logo"
+                className="w-24 sm:w-28 h-auto object-contain"
+              />
+            </a>
+          </div>
+
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="Scroll back to top"
+            className="inline-flex items-center gap-2 text-xs font-mono tracking-[0.14em] uppercase text-gray-400 hover:text-white transition-colors group cursor-pointer"
+          >
+            <span>Back to top</span>
+            <span className="w-8 h-8 rounded-full border border-white/15 group-hover:border-[#ef1c24] group-hover:bg-[#e61922] text-white flex items-center justify-center transition-all duration-200">
+              <ArrowUp size={13} />
+            </span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  );
+}

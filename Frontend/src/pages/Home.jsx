@@ -1,18 +1,29 @@
-import React, { Suspense, lazy } from 'react';
-import HeroSection from '../components/HeroSection';
-import HowWeWork from '../components/HowWeWork';
-import WhyChooseUs from '../components/WhyChooseUs';
-import ProjectSection2 from '../components/ProjectSection2';
-import AboutSection2 from '../components/AboutSection2';
-import VastuSection from '../components/VastuSection';
+import React, { Suspense, lazy } from "react";
 
-const AboutUsSection = lazy(() => import('../components/AboutSection'));
-const DirectorSection = lazy(() => import('../components/DirectorSection'));
-const ServiceSection = lazy(() => import('../components/ServiceSection'));
-const ProjectSection = lazy(() => import('../components/ProjectSection'));
-const TestimonialSection = lazy(() => import('../components/TestimonialSection'));
-const CTASection = lazy(() => import('../components/CTASection'));
-const BlogSection = lazy(() => import('../components/BlogSection'));
+import HeroSection from "../components/HeroSection";
+import HowWeWork from "../components/HowWeWork";
+import WhyChooseUs from "../components/WhyChooseUs";
+import ProjectSection2 from "../components/ProjectSection2";
+import VastuSection from "../components/VastuSection";
+
+// Blueprint to About Transition
+import BlueprintTransition from "../components/common/BlueprintTransition";
+
+const DirectorSection = lazy(() =>
+  import("../components/DirectorSection")
+);
+
+const ServiceSection = lazy(() =>
+  import("../components/ServiceSection")
+);
+
+const TestimonialSection = lazy(() =>
+  import("../components/TestimonialSection")
+);
+
+const BlogSection = lazy(() =>
+  import("../components/BlogSection")
+);
 
 const Spinner = () => (
   <div className="flex justify-center items-center py-20">
@@ -23,46 +34,53 @@ const Spinner = () => (
 function Home() {
   return (
     <div>
+
+      {/* Hero Section */}
       <HeroSection />
-      {/* <GetWhatsapp/> */}
-      <Suspense fallback={<Spinner />}>
-        <AboutSection2 />
-      </Suspense>
+
+      {/* Blueprint to About Section Animation */}
+      <BlueprintTransition />
+
+      {/* Project Section */}
       <Suspense fallback={<Spinner />}>
         <ProjectSection2 />
       </Suspense>
 
+      {/* Vastu Section */}
       <Suspense fallback={<Spinner />}>
-        <VastuSection/>
+        <VastuSection />
       </Suspense>
-     
+
+      {/* Services Section */}
       <Suspense fallback={<Spinner />}>
         <ServiceSection />
       </Suspense>
+
+      {/* How We Work */}
       <Suspense fallback={<Spinner />}>
-        <HowWeWork/>
+        <HowWeWork />
       </Suspense>
 
+      {/* Director Section */}
       <Suspense fallback={<Spinner />}>
         <DirectorSection />
       </Suspense>
 
+      {/* Why Choose Us */}
       <Suspense fallback={<Spinner />}>
         <WhyChooseUs />
       </Suspense>
 
-      
+      {/* Testimonials */}
       <Suspense fallback={<Spinner />}>
         <TestimonialSection />
       </Suspense>
-{/* 
-      <Suspense fallback={<Spinner />}>
-        <CTASection />
-      </Suspense> */}
 
+      {/* Blog Section */}
       <Suspense fallback={<Spinner />}>
         <BlogSection />
       </Suspense>
+
     </div>
   );
 }

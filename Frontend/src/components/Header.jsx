@@ -17,11 +17,12 @@ export default function Header({ onOpenConsulting }) {
       const scrollTop = window.scrollY;
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+      const ratio =
+        docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
       if (progressRef.current) {
         progressRef.current.style.transform = `scaleX(${ratio})`;
       }
-      setIsScrolled(scrollTop > 24);
+      setIsScrolled(scrollTop > 40);
       rafId = null;
     };
 
@@ -113,15 +114,15 @@ export default function Header({ onOpenConsulting }) {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b ${
+      className={`fixed left-0 right-0 z-50 transition-all duration-300 ease-out animate-[heroFadeUp_600ms_ease-out_forwards] ${
         isScrolled
-          ? "bg-white/95 backdrop-blur-md border-gray-200 shadow-sm"
-          : "bg-[#0a0a0c]/35 backdrop-blur-md border-white/10"
+          ? "top-0 mx-0 rounded-none bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-sm"
+          : "top-6 lg:top-[26px] mx-[3.5%] sm:mx-[4%] rounded-full bg-white/10 backdrop-blur-md border border-[rgba(255,255,255,0.35)]"
       }`}
     >
-      <div className="container mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10 xl:px-12">
-        <div className="flex items-center justify-between h-[72px] lg:h-[78px] gap-6">
-          {/* Logo + Architectural Wordmark */}
+      <div className="w-full max-w-[1440px] mx-auto px-5 sm:px-7 lg:px-8">
+        <div className="flex items-center justify-between h-[68px] lg:h-[78px] gap-4">
+          {/* Left: Agarwal & Associates Logo */}
           <Link
             aria-label="Agarwal & Associates Home"
             to="/"
@@ -133,29 +134,29 @@ export default function Header({ onOpenConsulting }) {
               className="h-8 sm:h-9 lg:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
             />
             <span
-              className={`mx-3 h-7 w-px transition-colors duration-300 ${
-                isScrolled ? "bg-gray-300" : "bg-white/25"
+              className={`mx-2.5 sm:mx-3 h-6 sm:h-7 w-px transition-colors duration-300 ${
+                isScrolled ? "bg-gray-300" : "bg-white/30"
               }`}
               aria-hidden="true"
             />
             <span
-              className={`flex flex-col text-[11px] lg:text-[12px] font-bold tracking-[0.14em] leading-[1.2] transition-colors duration-300 ${
-                isScrolled ? "text-gray-900" : "text-white"
+              className={`flex flex-col text-[10px] sm:text-[11px] lg:text-[12px] font-bold tracking-[0.14em] leading-[1.2] transition-colors duration-300 ${
+                isScrolled ? "text-[#171717]" : "text-white"
               }`}
             >
               <span>AGARWAL &amp;</span>
-              <span className={isScrolled ? "text-gray-600" : "text-gray-300"}>
+              <span className={isScrolled ? "text-gray-600" : "text-white/80"}>
                 ASSOCIATES
               </span>
             </span>
           </Link>
 
-          {/* Desktop Navigation — Clean Editorial Hairline Style (No Pill Box) */}
+          {/* Center: Desktop Navigation */}
           <nav
             aria-label="Primary Navigation"
             className="hidden lg:flex items-center h-full"
           >
-            <ul className="flex items-center h-full gap-5 xl:gap-7">
+            <ul className="flex items-center h-full gap-4 xl:gap-7 2xl:gap-8">
               {navItems.map((item) => {
                 const active = isActive(item.path);
                 return (
@@ -173,27 +174,26 @@ export default function Header({ onOpenConsulting }) {
                           type="button"
                           aria-expanded={openDropdown === item.id}
                           aria-haspopup="true"
-                          className={`relative h-full flex items-center gap-1 text-[13px] font-medium tracking-[0.03em] whitespace-nowrap transition-colors ${
+                          className={`relative py-2 flex items-center gap-1 text-[14px] xl:text-[15.5px] 2xl:text-[16px] tracking-[0.2px] whitespace-nowrap transition-colors duration-200 cursor-pointer ${
                             active
                               ? isScrolled
-                                ? "text-[#e61922]"
-                                : "text-white"
+                                ? "font-semibold text-[#E51B23]"
+                                : "font-semibold text-white"
                               : isScrolled
-                              ? "text-gray-700 hover:text-gray-950"
-                              : "text-gray-300 hover:text-white"
+                              ? "font-medium text-[#171717] hover:text-[#E51B23]"
+                              : "font-medium text-white/90 hover:text-white"
                           }`}
                           onClick={() => toggleDropdown(item.id)}
                         >
                           {item.name}
                           <ChevronDown
-                            size={13}
-                            className={`opacity-70 transition-transform duration-200 ${
+                            size={12}
+                            className={`shrink-0 opacity-75 transition-transform duration-200 ${
                               openDropdown === item.id ? "rotate-180" : ""
                             }`}
                           />
-                          {/* Bottom Hairline Indicator */}
                           <span
-                            className={`absolute bottom-0 left-0 right-0 h-[2px] bg-[#ef1c24] transition-transform duration-300 origin-left ${
+                            className={`absolute bottom-0 left-0 right-0 h-[2px] bg-[#E51B23] transition-transform duration-300 origin-left ${
                               active
                                 ? "scale-x-100"
                                 : "scale-x-0 group-hover:scale-x-100"
@@ -202,19 +202,19 @@ export default function Header({ onOpenConsulting }) {
                           />
                         </button>
 
-                        {/* Architectural Sharp-Edge Dropdown */}
+                        {/* Dropdown Menu */}
                         <div
-                          className={`absolute top-full left-0 w-56 transition-all duration-200 origin-top ${
+                          className={`absolute top-full left-0 pt-2 w-56 transition-all duration-200 origin-top ${
                             openDropdown === item.id
                               ? "opacity-100 scale-y-100 pointer-events-auto"
                               : "opacity-0 scale-y-95 pointer-events-none"
                           }`}
                         >
                           <div
-                            className={`py-2 border-x border-b shadow-2xl ${
+                            className={`py-2 rounded-xl border shadow-lg ${
                               isScrolled
-                                ? "bg-white border-gray-200 text-gray-800"
-                                : "bg-[#111114]/95 backdrop-blur-xl border-white/12 text-gray-200"
+                                ? "bg-white border-gray-200 text-[#171717]"
+                                : "bg-[#171717]/95 backdrop-blur-xl border-white/15 text-gray-200"
                             }`}
                           >
                             {item.dropdownItems.map((dropdownItem) => (
@@ -223,8 +223,8 @@ export default function Header({ onOpenConsulting }) {
                                 to={dropdownItem.path}
                                 className={`block px-4 py-2.5 text-[13px] border-l-2 border-transparent transition-all ${
                                   isScrolled
-                                    ? "hover:bg-gray-50 hover:text-[#e61922] hover:border-[#e61922]"
-                                    : "hover:bg-white/[0.06] hover:text-white hover:border-[#ef1c24]"
+                                    ? "hover:bg-gray-50 hover:text-[#E51B23] hover:border-[#E51B23]"
+                                    : "hover:bg-white/[0.08] hover:text-white hover:border-[#E51B23]"
                                 }`}
                                 onClick={() => setOpenDropdown(null)}
                               >
@@ -237,19 +237,19 @@ export default function Header({ onOpenConsulting }) {
                     ) : (
                       <Link
                         to={item.path}
-                        className={`relative h-full flex items-center text-[13px] font-medium tracking-[0.03em] whitespace-nowrap transition-colors ${
+                        className={`relative py-2 flex items-center text-[14px] xl:text-[15.5px] 2xl:text-[16px] tracking-[0.2px] whitespace-nowrap transition-colors duration-200 ${
                           active
                             ? isScrolled
-                              ? "text-[#e61922]"
-                              : "text-white"
+                              ? "font-semibold text-[#E51B23]"
+                              : "font-semibold text-white"
                             : isScrolled
-                            ? "text-gray-700 hover:text-gray-950"
-                            : "text-gray-300 hover:text-white"
+                            ? "font-medium text-[#171717] hover:text-[#E51B23]"
+                            : "font-medium text-white/90 hover:text-white"
                         }`}
                       >
                         {item.name}
                         <span
-                          className={`absolute bottom-0 left-0 right-0 h-[2px] bg-[#ef1c24] transition-transform duration-300 origin-left ${
+                          className={`absolute bottom-0 left-0 right-0 h-[2px] bg-[#E51B23] transition-transform duration-300 origin-left ${
                             active
                               ? "scale-x-100"
                               : "scale-x-0 group-hover:scale-x-100"
@@ -264,11 +264,11 @@ export default function Header({ onOpenConsulting }) {
             </ul>
           </nav>
 
-          {/* Desktop Right — Red Book Free Consulting CTA */}
+          {/* Right: Book Free Consulting CTA */}
           <button
             type="button"
             onClick={onOpenConsulting}
-            className="hidden lg:inline-flex items-center gap-2 shrink-0 px-4 py-2.5 text-[13px] font-semibold tracking-wide bg-[#e61922] hover:bg-[#cc151d] text-white shadow-[0_8px_24px_-6px_rgba(230,25,34,0.65)] transition-all duration-200 hover:scale-[1.02] cursor-pointer whitespace-nowrap"
+            className="hidden lg:inline-flex items-center gap-2 shrink-0 px-5 py-2.5 rounded-full text-[14px] xl:text-[15px] font-semibold tracking-wide bg-[#E51B23] hover:bg-[#C81018] text-white transition-colors duration-200 cursor-pointer whitespace-nowrap"
           >
             <Calendar size={15} className="shrink-0" />
             <span>Book Free Consulting</span>
@@ -279,14 +279,14 @@ export default function Header({ onOpenConsulting }) {
             type="button"
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={isMenuOpen}
-            className={`lg:hidden p-2 transition-colors ${
+            className={`lg:hidden p-2 rounded-full transition-colors cursor-pointer ${
               isScrolled
-                ? "text-gray-900 hover:bg-gray-100"
-                : "text-white hover:bg-white/10"
+                ? "text-[#171717] hover:bg-gray-100"
+                : "text-white hover:bg-white/15"
             }`}
             onClick={toggleMenu}
           >
-            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </div>
@@ -294,14 +294,14 @@ export default function Header({ onOpenConsulting }) {
       {/* Mobile Navigation Drawer */}
       <div
         className={`lg:hidden transition-all duration-300 overflow-hidden ${
-          isMenuOpen ? "max-h-[85vh] opacity-100" : "max-h-0 opacity-0"
+          isMenuOpen ? "max-h-[80vh] opacity-100" : "max-h-0 opacity-0"
         }`}
       >
         <div
-          className={`border-t shadow-2xl overflow-y-auto max-h-[80vh] ${
+          className={`overflow-y-auto max-h-[75vh] ${
             isScrolled
-              ? "bg-white border-gray-200 text-gray-900"
-              : "bg-[#0e0e11]/98 backdrop-blur-xl border-white/10 text-gray-100"
+              ? "bg-white border-t border-gray-200 text-[#171717]"
+              : "mt-2 rounded-2xl bg-[#171717]/95 backdrop-blur-xl border border-white/15 text-gray-100"
           }`}
         >
           <ul className="px-5 py-4 space-y-1">
@@ -313,8 +313,8 @@ export default function Header({ onOpenConsulting }) {
                       type="button"
                       className={`flex items-center justify-between w-full px-3 py-2.5 text-sm font-medium transition-colors border-b ${
                         isScrolled
-                          ? "border-gray-100 text-gray-900"
-                          : "border-white/5 text-white"
+                          ? "border-gray-100 text-[#171717]"
+                          : "border-white/10 text-white"
                       }`}
                       onClick={() => toggleDropdown(item.id)}
                     >
@@ -337,7 +337,7 @@ export default function Header({ onOpenConsulting }) {
                           to={dropdownItem.path}
                           className={`block px-3 py-1.5 text-sm transition-colors ${
                             isScrolled
-                              ? "text-gray-600 hover:text-[#e61922]"
+                              ? "text-gray-600 hover:text-[#E51B23]"
                               : "text-gray-300 hover:text-white"
                           }`}
                           onClick={() => {
@@ -355,10 +355,10 @@ export default function Header({ onOpenConsulting }) {
                     to={item.path}
                     className={`block px-3 py-2.5 text-sm font-medium border-b transition-colors ${
                       isActive(item.path)
-                        ? "text-[#ef1c24] border-[#ef1c24]/40"
+                        ? "text-[#E51B23] border-[#E51B23]/40"
                         : isScrolled
-                        ? "text-gray-900 border-gray-100 hover:text-[#e61922]"
-                        : "text-gray-100 border-white/5 hover:text-white"
+                        ? "text-[#171717] border-gray-100 hover:text-[#E51B23]"
+                        : "text-gray-100 border-white/10 hover:text-white"
                     }`}
                     onClick={() => setIsMenuOpen(false)}
                   >
@@ -376,7 +376,7 @@ export default function Header({ onOpenConsulting }) {
                 setIsMenuOpen(false);
                 onOpenConsulting?.();
               }}
-              className="flex items-center justify-center gap-2 w-full bg-[#e61922] hover:bg-[#cc151d] text-white py-3 text-sm font-semibold tracking-wide transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-2 w-full rounded-full bg-[#E51B23] hover:bg-[#C81018] text-white py-3 text-sm font-semibold tracking-wide transition-colors cursor-pointer"
             >
               <Calendar size={15} />
               <span>Book Free Consulting</span>
@@ -388,11 +388,13 @@ export default function Header({ onOpenConsulting }) {
       {/* Minimal Scroll Progress Hairline */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] overflow-hidden"
+        className={`pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] overflow-hidden transition-opacity duration-300 ${
+          isScrolled ? "opacity-100" : "opacity-0"
+        }`}
       >
         <div
           ref={progressRef}
-          className="h-full w-full origin-left bg-gradient-to-r from-[#e61922] via-[#ef1c24] to-[#ff4d54] will-change-transform"
+          className="h-full w-full origin-left bg-gradient-to-r from-[#E51B23] via-[#C81018] to-[#E51B23] will-change-transform"
           style={{ transform: "scaleX(0)" }}
         />
       </div>

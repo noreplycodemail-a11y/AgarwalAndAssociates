@@ -69,55 +69,43 @@ export default function ProjectSection2() {
   return (
     <section
       aria-label="Featured Projects"
-      className="relative bg-[#09090b] text-white py-14 md:py-16 lg:py-18 overflow-hidden"
+      className="relative bg-[#202124] text-[#FFFFFF] py-10 md:py-12 lg:py-12 overflow-hidden"
     >
-      {/* Subtle architectural grid backdrop matching dark theme */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.04]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(255,255,255,0.75) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.75) 1px, transparent 1px)",
-          backgroundSize: "72px 72px",
-        }}
-      />
-
-      {/* Ambient subtle crimson glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-24 left-[8%] w-[380px] h-[380px] rounded-full bg-[#e61922]/[0.07] blur-[120px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-16 right-[6%] w-[360px] h-[360px] rounded-full bg-[#e61922]/[0.06] blur-[110px]"
-      />
-
       <div className="relative z-10 container mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10 xl:px-12">
         {/* Top Editorial Index Bar */}
         <Reveal variant="fade" duration={600}>
-          <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-8 lg:mb-10">
+          <div className="flex items-center justify-between border-b border-[#414245] pb-3.5 mb-6">
             <div className="flex items-center gap-3">
               <span
-                className="inline-block w-8 h-[2px] bg-[#ef1c24]"
+                className="inline-block w-8 h-[2px] bg-[#E51B23]"
                 aria-hidden="true"
               />
-              <span className="text-gray-300 text-xs sm:text-[13px] font-medium tracking-[0.2em] uppercase">
+              <span className="text-[#A1A1A1] text-xs sm:text-[13px] font-medium tracking-[0.2em] uppercase">
                 Selected Works
               </span>
             </div>
-            <span className="text-xs font-mono tracking-[0.16em] text-white/35">
+            <span className="text-xs font-mono tracking-[0.16em] text-[#A1A1A1]">
               02 / PORTFOLIO
             </span>
           </div>
         </Reveal>
 
         {/* Heading + Filter Row */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-9 lg:mb-11">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6 lg:mb-8">
           <Reveal variant="up" delay={60}>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl xl:text-[3.4rem] font-bold tracking-[-0.03em] text-white leading-[1.06]">
-              Signature <span className="text-[#ef1c24]">Projects</span>
+            <h2
+              style={{ fontFamily: "'Manrope', sans-serif" }}
+              className="text-3xl sm:text-4xl lg:text-5xl xl:text-[3.4rem] font-bold tracking-[-0.03em] text-[#FFFFFF] leading-[1.06]"
+            >
+              Signature{" "}
+              <span
+                style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                className="italic font-medium text-[#E51B23]"
+              >
+                Projects
+              </span>
             </h2>
-            <p className="text-gray-400 text-base sm:text-lg mt-3 max-w-xl leading-relaxed">
+            <p className="text-[#BDBDBD] text-base sm:text-lg mt-2.5 max-w-xl leading-relaxed">
               Curated landmarks blending timeless form, spatial precision, and
               modern living across India.
             </p>
@@ -125,7 +113,7 @@ export default function ProjectSection2() {
 
           {categories.length > 0 && (
             <Reveal variant="up" delay={140}>
-              <div className="flex flex-wrap items-center gap-1 sm:gap-2 border-b border-white/15">
+              <div className="flex flex-wrap items-center gap-1 sm:gap-2 border-b border-[#414245]">
                 {categories.map((cat) => {
                   const active = selectedCategory === cat;
                   return (
@@ -135,14 +123,14 @@ export default function ProjectSection2() {
                       onClick={() => setSelectedCategory(cat)}
                       className={`relative px-3 py-2 text-xs font-semibold tracking-[0.1em] uppercase transition-colors cursor-pointer ${
                         active
-                          ? "text-[#ef1c24]"
-                          : "text-gray-400 hover:text-white"
+                          ? "text-[#E51B23]"
+                          : "text-[#A1A1A1] hover:text-[#FFFFFF]"
                       }`}
                     >
                       {cat}
                       <span
                         aria-hidden="true"
-                        className={`absolute bottom-0 left-0 right-0 h-[2px] bg-[#ef1c24] transition-transform duration-300 origin-left ${
+                        className={`absolute bottom-0 left-0 right-0 h-[2px] bg-[#E51B23] transition-transform duration-300 origin-left ${
                           active ? "scale-x-100" : "scale-x-0"
                         }`}
                       />
@@ -160,7 +148,7 @@ export default function ProjectSection2() {
             {BENTO_PATTERN.slice(0, 5).map((spanClass, i) => (
               <div
                 key={i}
-                className={`${spanClass} bg-white/[0.05] border border-white/10 animate-pulse`}
+                className={`${spanClass} bg-[#292A2D] border border-[#414245] animate-pulse`}
               />
             ))}
           </div>
@@ -168,13 +156,13 @@ export default function ProjectSection2() {
 
         {/* Error State */}
         {!isLoading && error && allProjects.length === 0 && (
-          <div className="py-16 text-center border border-white/10 bg-white/[0.03]">
-            <p className="text-gray-300 font-medium">
+          <div className="py-10 text-center border border-[#414245] bg-[#292A2D]">
+            <p className="text-[#FFFFFF] font-medium">
               Projects could not be loaded right now.
             </p>
             <Link
               to="/projects"
-              className="inline-flex items-center gap-2 mt-4 text-sm font-semibold text-[#ef1c24] hover:underline"
+              className="inline-flex items-center gap-2 mt-4 text-sm font-semibold text-[#E51B23] hover:underline"
             >
               Browse Portfolio <ArrowRight size={15} />
             </Link>
@@ -183,8 +171,8 @@ export default function ProjectSection2() {
 
         {/* Empty State */}
         {!isLoading && !error && visibleProjects.length === 0 && (
-          <div className="py-16 text-center border border-white/10 bg-white/[0.03]">
-            <p className="text-gray-400">No featured projects available yet.</p>
+          <div className="py-10 text-center border border-[#414245] bg-[#292A2D]">
+            <p className="text-[#BDBDBD]">No featured projects available yet.</p>
           </div>
         )}
 
@@ -212,7 +200,7 @@ export default function ProjectSection2() {
                 >
                   <Link
                     to={`/project/${project.slug}`}
-                    className="group relative block w-full h-full overflow-hidden bg-[#121216] border border-white/10 hover:border-[#ef1c24]/50 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.8)] transition-colors duration-300"
+                    className="group relative block w-full h-full overflow-hidden bg-[#292A2D] border border-[#414245] hover:border-[#E51B23]/70 transition-colors duration-300"
                   >
                     {/* High-Impact Architectural Photo */}
                     <img
@@ -290,24 +278,24 @@ export default function ProjectSection2() {
         {/* Bottom Editorial CTA Strip */}
         {visibleProjects.length > 0 && (
           <Reveal variant="up" delay={120}>
-            <div className="mt-10 lg:mt-12 pt-7 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <p className="text-sm sm:text-base text-gray-400">
+            <div className="mt-8 lg:mt-10 pt-6 border-t border-[#414245] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <p className="text-sm sm:text-base text-[#BDBDBD]">
                 Showing{" "}
-                <strong className="text-white font-semibold">
+                <strong className="text-[#FFFFFF] font-semibold">
                   {visibleProjects.length}
                 </strong>{" "}
                 of{" "}
-                <strong className="text-white font-semibold">
+                <strong className="text-[#FFFFFF] font-semibold">
                   {allProjects.length}
                 </strong>{" "}
                 featured architectural works.
               </p>
               <Link
                 to="/projects"
-                className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-semibold tracking-[0.12em] uppercase text-white hover:text-[#ef1c24] transition-colors group"
+                className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-semibold tracking-[0.12em] uppercase text-[#FFFFFF] hover:text-[#E51B23] transition-colors group"
               >
                 <span>Explore Full Portfolio</span>
-                <span className="w-8 h-8 rounded-full border border-white/25 group-hover:border-[#ef1c24] group-hover:bg-[#e61922] group-hover:text-white flex items-center justify-center transition-all duration-200">
+                <span className="w-8 h-8 rounded-full border border-[#414245] group-hover:border-[#E51B23] group-hover:bg-[#E51B23] group-hover:text-white flex items-center justify-center transition-all duration-200">
                   <ArrowRight size={14} />
                 </span>
               </Link>

@@ -12,7 +12,7 @@ function CopyRight() {
           </span>
           . All rights reserved.
         </p>
-
+console.log("api")
         <div className="flex items-center gap-2">
           <span>Designed by</span>
           <a

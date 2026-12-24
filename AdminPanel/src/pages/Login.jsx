@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import Swal from 'sweetalert2';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import logo from '../assets/logo.png';
 
 function AdminLogin() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({ email: "", password: "" });
 
   // Handle input change
@@ -93,7 +95,7 @@ function AdminLogin() {
             
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block  font-medium text-red-900 " htmlFor="email">
+                <label className="block font-medium text-red-900 mb-2" htmlFor="email">
                   Email Address
                 </label>
                 <div className="relative">
@@ -127,14 +129,23 @@ function AdminLogin() {
                   </div>
                   <input
                     id="password"
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     name="password"
                     placeholder="••••••••"
                     value={formData.password}
                     onChange={handleChange}
-                    className="pl-10 w-full px-4 py-3 bg-red-50 border border-red-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all"
+                    autoComplete="current-password"
+                    className="pl-10 pr-11 w-full px-4 py-3 bg-red-50 border border-red-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all"
                     required
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-red-400 hover:text-red-600 focus:outline-none cursor-pointer transition-colors"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
                 </div>
               </div>
               

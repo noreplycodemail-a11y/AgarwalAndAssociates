@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { MapPin, Trash2 } from "lucide-react";
 import { toast } from "react-toastify";
+import Loader from "./Loader";
 
 
   const api = import.meta.env.VITE_API_URL;
@@ -55,7 +56,18 @@ export default function VisitorDashboard() {
     return d.toLocaleString("en-IN");
   };
 
-  if (loading) return <p className="p-4 text-center">Loading visitor data...</p>;
+  if (loading) {
+    return (
+      <div className="p-2 sm:p-4">
+        <div className="bg-white rounded-xl border border-neutral-200/80 shadow-sm">
+          <Loader
+            label="Loading visitor data..."
+            sublabel="Fetching recorded visits and locations"
+          />
+        </div>
+      </div>
+    );
+  }
   if (!visitorData.length) return <p className="p-4 text-center">No visitor data found.</p>;
 
   return (

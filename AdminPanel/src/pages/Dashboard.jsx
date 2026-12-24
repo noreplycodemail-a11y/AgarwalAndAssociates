@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { FaSignOutAlt, FaUsers } from "react-icons/fa";
+import { FaUsers } from "react-icons/fa";
 import ProjectDashboard from "../components/ProjectDashboard";
 import BlogDashboard from "../components/BlogDashboard";
 import Home from "../components/Home";
@@ -7,46 +7,64 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import InquiryDashboard from "../components/InqueryDashboard";
 import GalleryDashboard from "../components/GalleryDashboard";
-import cclogo from '../assets/ccogo-suhel.webp';
 import {
-  BadgeInfo,
   FolderOpenDot,
-  House,
   Images,
   MailQuestion,
   Menu,
   Rss,
-  User,
   ChevronRight,
-  Bell,
-  Search,
   X,
   LogOut,
   ChevronDown,
-  Settings,
-  HelpCircle,
   BarChart2,
-  Cookie
+  Cookie,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
-import ApplicationDashboard from "../components/ApplicationDashboard";
 import CopyRight from "../components/CopyRight";
 import CookieDataDashboard from "../components/CookieDataDashboard";
 import TeamDashboard from "../components/TeamDashboard";
+import aaLogo from "../assets/logo.png";
 
-const SidebarItem = ({ name, icon, active, onClick, collapsed }) => {
+const MENU_ITEMS = [
+  { name: "Dashboard", icon: BarChart2 },
+  { name: "Inquiry Data", icon: MailQuestion },
+  { name: "Blog", icon: Rss },
+  { name: "Gallery", icon: Images },
+  { name: "Project", icon: FolderOpenDot },
+  { name: "Team", icon: FaUsers },
+  { name: "Cookie Data", icon: Cookie },
+];
+
+const SidebarItem = ({ name, Icon, active, onClick, collapsed }) => {
   return (
-    <div
-      className={`flex items-center ${active ? 'bg-red-500 text-white' : 'text-neutral-300 hover:bg-neutral-700'} rounded-lg cursor-pointer transition-all duration-200 mb-0.5 px-2 py-2 group`}
+    <button
+      type="button"
+      title={collapsed ? name : undefined}
       onClick={() => onClick(name)}
+      className={`relative w-full flex items-center rounded-lg cursor-pointer transition-all duration-200 mb-1 py-2.5 group ${
+        collapsed ? "justify-center px-2" : "px-3.5"
+      } ${
+        active
+          ? "bg-red-600 text-white shadow-[0_6px_18px_-6px_rgba(220,38,38,0.75)]"
+          : "text-neutral-300 hover:bg-neutral-800/90 hover:text-white"
+      }`}
     >
-      <div className={`${active ? 'text-white' : 'text-neutral-400 group-hover:text-white'} mr-3 transition-colors`}>{icon}</div>
+      <span
+        className={`flex items-center justify-center shrink-0 transition-colors ${
+          collapsed ? "" : "mr-3"
+        } ${active ? "text-white" : "text-neutral-400 group-hover:text-white"}`}
+      >
+        <Icon size={19} />
+      </span>
       {!collapsed && (
-        <span className="font-medium">{name}</span>
+        <span className="font-medium text-sm truncate">{name}</span>
       )}
       {!collapsed && active && (
-        <ChevronRight className="ml-auto h-4 w-4" />
+        <ChevronRight className="ml-auto h-4 w-4 shrink-0 opacity-90" />
       )}
-    </div>
+    </button>
   );
 };
 
@@ -60,14 +78,12 @@ const DashboardContent = ({ section }) => {
       return <BlogDashboard />;
     case "Gallery":
       return <GalleryDashboard />;
-    case 'Team':
-      return <TeamDashboard/>;
+    case "Team":
+      return <TeamDashboard />;
     case "Inquiry Data":
       return <InquiryDashboard />;
     case "Cookie Data":
-      return <CookieDataDashboard/> 
-    // case "Job Application":
-    //   return <ApplicationDashboard />;
+      return <CookieDataDashboard />;
     default:
       return <Home />;
   }
@@ -81,29 +97,45 @@ const Dashboard = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const userMenuRef = React.useRef(null);
 
   const { adminData } = location?.state || { adminData: null };
 
   useEffect(() => {
-    if (adminData) {
-      setUser(adminData?.user?.email || "Admin");
+    if (adminData?.user?.email) {
+      setUser(adminData.user.email);
     } else {
-      setUser("Admin");
+      try {
+        const stored = JSON.parse(localStorage.getItem("admin") || "null");
+        setUser(stored?.user?.email || "Admin");
+      } catch {
+        setUser("Admin");
+      }
     }
-    
-    // Close mobile menu on screen resize
+
     const handleResize = () => {
       if (window.innerWidth >= 768) {
         setMobileMenuOpen(false);
       }
     };
-    
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+
+    const handleClickOutside = (e) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+        setUserMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
   }, [adminData]);
 
   const logout = () => {
     setUserMenuOpen(false);
+    setMobileMenuOpen(false);
     Swal.fire({
       title: "Are you sure?",
       text: "You will be logged out!",
@@ -127,256 +159,204 @@ const Dashboard = () => {
     });
   };
 
-  const toggleUserMenu = () => {
-    setUserMenuOpen(!userMenuOpen);
-  };
-
-  const toggleSidebar = () => {
-    setSidebarCollapsed(!sidebarCollapsed);
-  };
-  
-  const toggleMobileMenu = () => {
-    setMobileMenuOpen(!mobileMenuOpen);
-  };
-
   return (
-    <div className="flex h-screen bg-neutral-100">
-
-
+    <div className="flex h-screen bg-neutral-100 overflow-hidden">
       {/* Overlay for mobile menu */}
       {mobileMenuOpen && (
-        <div 
-          className="fixed inset-0 bg-black/80 z-20 md:hidden"
-          onClick={toggleMobileMenu}
-        ></div>
+        <div
+          className="fixed inset-0 bg-black/70 backdrop-blur-[2px] z-20 md:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
       )}
-      
+
       {/* Sidebar - Desktop */}
-      <div className={`hidden md:block bg-neutral-900 transition-all duration-300 ease-in-out ${sidebarCollapsed ? 'w-16' : 'w-64'}`}>
-        <div className="flex flex-col h-full">
-          {/* Logo */}
-          <div className="flex items-center justify-between h-16 px-4 border-b border-neutral-800 bg-white">
-            {!sidebarCollapsed && (
-              // <a href="https://www.codecrafter.co.in/" target="_blank" rel="noopener noreferrer">
-              //   <img src={cclogo} alt="CodeCrafter Logo" className="h-12" />
-              // </a>
-               <div className="">
-              <h1 className=" font-semibold text-neutral-800">Agarwal & Associates</h1>
+      <aside
+        className={`hidden md:flex flex-col bg-neutral-950 border-r border-neutral-800/80 transition-all duration-300 ease-in-out shrink-0 ${
+          sidebarCollapsed ? "w-[74px]" : "w-64"
+        }`}
+      >
+        {/* Brand Header - Logo Only */}
+        <div
+          className={`flex items-center h-16 border-b border-neutral-800/80 px-4 ${
+            sidebarCollapsed ? "justify-center" : "justify-between"
+          }`}
+        >
+          {!sidebarCollapsed && (
+            <div className="bg-white rounded-md px-2.5 py-1.5 shrink-0 shadow-sm">
+              <img
+                src={aaLogo}
+                alt="Agarwal & Associates"
+                className="h-7 w-auto object-contain"
+              />
             </div>
+          )}
+          <button
+            type="button"
+            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => setSidebarCollapsed((prev) => !prev)}
+            className="p-2 rounded-lg text-neutral-300 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer shrink-0"
+          >
+            {sidebarCollapsed ? (
+              <PanelLeftOpen size={18} />
+            ) : (
+              <PanelLeftClose size={18} />
             )}
-            <button 
-              className="p-1.5 rounded-lg bg-neutral-100 text-neutral-800 hover:text-gray-700 hover:bg-neutral-200 transition-colors"
-              onClick={toggleSidebar}
-            >
-              <Menu size={18} />
-            </button>
-          </div>
-          
-          {/* Navigation */}
-          <div className="flex-1 px-3 py-3 overflow-y-auto">
-            <SidebarItem 
-              name="Dashboard" 
-              icon={<BarChart2 size={20} />} 
-              active={section === "Dashboard"} 
-              onClick={setSection} 
-              collapsed={sidebarCollapsed} 
-            />
-            <SidebarItem 
-              name="Inquiry Data" 
-              icon={<MailQuestion size={20} />} 
-              active={section === "Inquiry Data"} 
-              onClick={setSection} 
-              collapsed={sidebarCollapsed} 
-            />
-            <SidebarItem 
-              name="Blog" 
-              icon={<Rss size={20} />} 
-              active={section === "Blog"} 
-              onClick={setSection} 
-              collapsed={sidebarCollapsed} 
-            />
-            <SidebarItem 
-              name="Gallery" 
-              icon={<Images size={20} />} 
-              active={section === "Gallery"} 
-              onClick={setSection} 
-              collapsed={sidebarCollapsed} 
-            />
-            <SidebarItem 
-              name="Project" 
-              icon={<FolderOpenDot size={20} />} 
-              active={section === "Project"} 
-              onClick={setSection} 
-              collapsed={sidebarCollapsed} 
-            />
-              <SidebarItem name="Team" icon={<FaUsers />}  active={section === "Team"}  collapsed={sidebarCollapsed}  onClick={setSection} />
-            <SidebarItem 
-              name="Cookie Data" 
-              icon={<Cookie size={20} />} 
-              active={section === "Cookie Data"} 
-              onClick={setSection} 
-              collapsed={sidebarCollapsed} 
-            />
-          </div>
-          
-          {/* Bottom section */}
-          {/* {!sidebarCollapsed && (
-            <div className="py-2 px-4 border-t border-neutral-800">
-              <button 
-                onClick={logout}
-                className="flex items-center w-full px-3 py-2 text-neutral-300 rounded-lg hover:bg-neutral-700 hover:text-white transition-colors"
-              >
-                <LogOut size={20} className="mr-2 rotate-180" />
-                <span>Logout</span>
-              </button>
-            </div>
-          )} */}
+          </button>
         </div>
-      </div>
-      
+
+        {/* Navigation */}
+        <nav className="flex-1 px-3 py-4 overflow-y-auto">
+          {!sidebarCollapsed && (
+            <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-500">
+              Navigation
+            </p>
+          )}
+          {MENU_ITEMS.map(({ name, icon }) => (
+            <SidebarItem
+              key={name}
+              name={name}
+              Icon={icon}
+              active={section === name}
+              onClick={setSection}
+              collapsed={sidebarCollapsed}
+            />
+          ))}
+        </nav>
+
+        {/* Bottom Logout */}
+        <div className="p-3 border-t border-neutral-800/80">
+          <button
+            type="button"
+            title={sidebarCollapsed ? "Logout" : undefined}
+            onClick={logout}
+            className={`w-full flex items-center py-2.5 rounded-lg text-neutral-400 hover:text-white hover:bg-red-600/90 transition-all duration-200 cursor-pointer ${
+              sidebarCollapsed ? "justify-center px-2" : "px-3.5"
+            }`}
+          >
+            <LogOut size={18} className={sidebarCollapsed ? "" : "mr-3"} />
+            {!sidebarCollapsed && (
+              <span className="text-sm font-medium">Logout</span>
+            )}
+          </button>
+        </div>
+      </aside>
+
       {/* Sidebar - Mobile */}
-      <div className={`fixed inset-y-0 left-0 z-30 w-64 bg-neutral-900 transform ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}>
-        <div className="flex flex-col h-full">
-          {/* Logo */}
-          <div className="flex items-center justify-between h-16 px-4 border-b border-neutral-800">
-            <a href="https://www.codecrafter.co.in/" target="_blank" rel="noopener noreferrer">
-              <img src={cclogo} alt="CodeCrafter Logo" className="h-8" />
-            </a>
-            <button 
-              className="p-1.5 rounded-lg bg-neutral-800 text-neutral-400 hover:text-white hover:bg-neutral-700"
-              onClick={toggleMobileMenu}
-            >
-              <X size={18} />
-            </button>
+      <aside
+        className={`fixed inset-y-0 left-0 z-30 w-64 bg-neutral-950 border-r border-neutral-800/80 flex flex-col transform transition-transform duration-300 ease-in-out md:hidden ${
+          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {/* Brand Header - Logo Only */}
+        <div className="flex items-center justify-between h-16 px-4 border-b border-neutral-800/80">
+          <div className="bg-white rounded-md px-2.5 py-1.5 shrink-0 shadow-sm">
+            <img
+              src={aaLogo}
+              alt="Agarwal & Associates"
+              className="h-7 w-auto object-contain"
+            />
           </div>
-          
-          {/* Navigation */}
-          <div className="flex-1 px-3 py-4 overflow-y-auto">
-            <SidebarItem 
-              name="Dashboard" 
-              icon={<BarChart2 size={20} />} 
-              active={section === "Dashboard"} 
-              onClick={(name) => {
-                setSection(name);
-                setMobileMenuOpen(false);
-              }} 
-              collapsed={false} 
-            />
-            <SidebarItem 
-              name="Inquiry Data" 
-              icon={<MailQuestion size={20} />} 
-              active={section === "Inquiry Data"} 
-              onClick={(name) => {
-                setSection(name);
-                setMobileMenuOpen(false);
-              }} 
-              collapsed={false} 
-            />
-            <SidebarItem 
-              name="Blog" 
-              icon={<Rss size={20} />} 
-              active={section === "Blog"} 
-              onClick={(name) => {
-                setSection(name);
-                setMobileMenuOpen(false);
-              }} 
-              collapsed={false} 
-            />
-            <SidebarItem 
-              name="Project" 
-              icon={<FolderOpenDot size={20} />} 
-              active={section === "Project"} 
-              onClick={(name) => {
-                setSection(name);
-                setMobileMenuOpen(false);
-              }} 
-              collapsed={false} 
-            />
-            <SidebarItem 
-              name="Gallery" 
-              icon={<Images size={20} />} 
-              active={section === "Gallery"} 
-              onClick={(name) => {
-                setSection(name);
-                setMobileMenuOpen(false);
-              }} 
-              collapsed={false} 
-            />
-            {/* <SidebarItem 
-              name="Job Application" 
-              icon={<BadgeInfo size={20} />} 
-              active={section === "Job Application"} 
-              onClick={(name) => {
-                setSection(name);
-                setMobileMenuOpen(false);
-              }} 
-              collapsed={false} 
-            /> */}
-          </div>
-          
-          {/* Bottom section */}
-          <div className="p-4 border-t border-neutral-800">
-            <button 
-              onClick={logout}
-              className="flex items-center w-full px-3 py-2 text-neutral-300 rounded-lg hover:bg-neutral-700 hover:text-white transition-colors"
-            >
-              <LogOut size={20} className="mr-3" />
-              <span>Logout</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setMobileMenuOpen(false)}
+            className="p-1.5 rounded-lg bg-neutral-800 text-neutral-300 hover:text-white hover:bg-neutral-700 cursor-pointer"
+          >
+            <X size={18} />
+          </button>
         </div>
-      </div>
+
+        {/* Navigation (all items synced with desktop) */}
+        <nav className="flex-1 px-3 py-4 overflow-y-auto">
+          <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-500">
+            Navigation
+          </p>
+          {MENU_ITEMS.map(({ name, icon }) => (
+            <SidebarItem
+              key={name}
+              name={name}
+              Icon={icon}
+              active={section === name}
+              onClick={(itemName) => {
+                setSection(itemName);
+                setMobileMenuOpen(false);
+              }}
+              collapsed={false}
+            />
+          ))}
+        </nav>
+
+        {/* Bottom Logout */}
+        <div className="p-3 border-t border-neutral-800/80">
+          <button
+            type="button"
+            onClick={logout}
+            className="w-full flex items-center px-3.5 py-2.5 text-neutral-300 rounded-lg hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
+          >
+            <LogOut size={18} className="mr-3" />
+            <span className="text-sm font-medium">Logout</span>
+          </button>
+        </div>
+      </aside>
 
       {/* Main Content */}
-      <div className="flex-1 relative flex flex-col overflow-hidden">
+      <div className="flex-1 relative flex flex-col overflow-hidden min-w-0">
+        {/* Top Header - Clean White SaaS Bar */}
+        <header className="bg-white border-b border-neutral-200 h-16 shrink-0 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="h-full flex items-center justify-between md:justify-end px-4 sm:px-6 gap-4">
+            {/* Mobile Menu Toggle */}
+            <button
+              type="button"
+              aria-label="Open menu"
+              onClick={() => setMobileMenuOpen(true)}
+              className="md:hidden p-2 rounded-lg text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 cursor-pointer shrink-0 transition-colors"
+            >
+              <Menu size={22} />
+            </button>
 
-        {/* Header */}
-        <header className="bg-neutral-950 shadow-sm ">
-          <div className="flex items-center justify-end px-4 py-3">
-            <div className="flex items-center md:hidden">
-              <button
-                className="p-2 rounded-md text-neutral-500 hover:text-neutral-700 hover:bg-neutral-100 focus:outline-none"
-                onClick={toggleMobileMenu}
-              >
-                <Menu size={24} />
-              </button>
-            </div>
-            
-           
-            
-            <div className="flex items-center space-x-4">
-              
-              <div className="relative">
+            {/* Right: User Profile Menu */}
+            <div className="flex items-center gap-4 shrink-0">
+              <div className="relative" ref={userMenuRef}>
                 <button
-                  className="flex items-center space-x-2 focus:outline-none"
-                  onClick={toggleUserMenu}
+                  type="button"
+                  onClick={() => setUserMenuOpen((prev) => !prev)}
+                  className="flex items-center gap-2.5 pl-1 pr-2.5 py-1 rounded-full hover:bg-neutral-100 border border-neutral-200/80 focus:outline-none cursor-pointer transition-colors group"
                 >
-                  <img
-                    src="https://www.w3schools.com/w3images/avatar3.png"
-                    alt="User Avatar"
-                    className="w-8 h-8 rounded-full border border-neutral-200"
-                  />
+                  <span className="w-8 h-8 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center uppercase shrink-0">
+                    {(user?.[0] || "A").toUpperCase()}
+                  </span>
                   <div className="hidden md:block text-left">
-                    <span className="block text-sm font-medium text-white">{user}</span>
-                    <span className="block text-xs text-neutral-100">Admin</span>
+                    <span className="block text-sm font-semibold text-neutral-900 leading-tight max-w-[180px] truncate">
+                      {user}
+                    </span>
+                    <span className="block text-[10px] uppercase tracking-wider text-neutral-500">
+                      Administrator
+                    </span>
                   </div>
-                  <ChevronDown size={16} className="hidden md:block text-neutral-100" />
+                  <ChevronDown
+                    size={15}
+                    className={`hidden md:block text-neutral-500 transition-transform duration-200 ${
+                      userMenuOpen ? "rotate-180" : ""
+                    }`}
+                  />
                 </button>
-                
+
                 {userMenuOpen && (
-                  <div className="absolute z-50 right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-neutral-200 ring-opacity-5 ">
-                    <div className="px-4 py-2 text-sm text-neutral-500 border-b">
-                      Signed in as <span className="font-medium text-neutral-900">{user}</span>
+                  <div className="absolute z-50 right-0 mt-2.5 w-56 rounded-xl shadow-2xl py-1.5 bg-white border border-neutral-200 overflow-hidden">
+                    <div className="px-4 py-2.5 text-xs text-neutral-500 border-b border-neutral-100">
+                      Signed in as
+                      <span className="block font-semibold text-neutral-900 truncate mt-0.5">
+                        {user}
+                      </span>
                     </div>
-                   
-                    <button 
+                    <button
+                      type="button"
                       onClick={logout}
-                      className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-neutral-100 "
+                      className="w-full text-left px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 flex items-center transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center">
-                        <LogOut size={16} className="mr-2" />
-                        <span>Logout</span>
-                      </div>
+                      <LogOut size={15} className="mr-2" />
+                      <span>Logout</span>
                     </button>
                   </div>
                 )}
@@ -385,17 +365,16 @@ const Dashboard = () => {
           </div>
         </header>
 
-        {/* Main content */}
-        <main className="flex-1 overflow-y-auto ">
-          <div className="p-1">
+        {/* Main Scroll Area */}
+        <main className="flex-1 overflow-y-auto">
+          <div className="p-2 sm:p-4">
             <DashboardContent section={section} />
           </div>
         </main>
-        
-        <div className=" border-t border-gray-200 w-full ">
 
-      <CopyRight/>
-</div>
+        <div className="border-t border-gray-200 w-full shrink-0">
+          <CopyRight />
+        </div>
       </div>
     </div>
   );

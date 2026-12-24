@@ -1,49 +1,43 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
-import { Trash2, Search, RefreshCw, EyeOff, Eye } from "lucide-react";
+import { Trash2, Search, RefreshCw, EyeOff, Eye, Inbox } from "lucide-react";
+import Loader from "./Loader";
 
-const InquiryData = () => {
+const InquiryData = ({ title = "Recent Customer Inquiries" }) => {
   const [inquiries, setInquiries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedMessageId, setExpandedMessageId] = useState(null);
   const api = import.meta.env.VITE_API_URL;
 
-  // ✅ Fetch inquiries
-  const fetchInquiries = async () => {
+  const fetchInquiries = useCallback(async () => {
     try {
       setLoading(true);
       const res = await axios.get(`${api}/inquiry/getall`);
-      console.log(res);
-      setInquiries(res.data.inquiries || []);
+      setInquiries(Array.isArray(res.data?.inquiries) ? res.data.inquiries : []);
     } catch (err) {
       console.error("Failed to fetch inquiries:", err);
+      setInquiries([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, [api]);
 
   useEffect(() => {
     fetchInquiries();
-  }, []);
+  }, [fetchInquiries]);
 
-  // ✅ Delete handler
   const handleDelete = async (id) => {
     const result = await Swal.fire({
       title: "Delete this inquiry?",
       text: "This action cannot be undone",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#F43F5E",
-      cancelButtonColor: "#6B7280",
+      confirmButtonColor: "#dc2626",
+      cancelButtonColor: "#6b7280",
       confirmButtonText: "Yes, delete it",
       cancelButtonText: "Cancel",
-      customClass: {
-        popup: "rounded-xl",
-        confirmButton: "rounded-md",
-        cancelButton: "rounded-md",
-      },
     });
 
     if (!result.isConfirmed) return;
@@ -57,178 +51,232 @@ const InquiryData = () => {
         title: "Deleted!",
         text: "The inquiry has been removed.",
         icon: "success",
-        confirmButtonColor: "#10B981",
-        customClass: {
-          popup: "rounded-xl",
-          confirmButton: "rounded-md",
-        },
+        confirmButtonColor: "#10b981",
       });
-    } catch (err) {
+    } catch {
       Swal.fire({
         title: "Error!",
         text: "Failed to delete the inquiry.",
         icon: "error",
-        confirmButtonColor: "#F43F5E",
-        customClass: {
-          popup: "rounded-xl",
-          confirmButton: "rounded-md",
-        },
+        confirmButtonColor: "#dc2626",
       });
     }
   };
 
   const formatDate = (dateString) => {
-    if (!dateString) return "N/A";
+    if (!dateString) return "—";
     const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
+    if (Number.isNaN(date.getTime())) return "—";
+    return date.toLocaleDateString("en-IN", {
+      day: "2-digit",
       month: "short",
-      day: "numeric",
       year: "numeric",
     });
   };
 
   const filteredInquiries = inquiries.filter((inquiry) =>
-    [inquiry.name, inquiry.email, inquiry.phone, inquiry.message].some(
-      (field) => field?.toLowerCase().includes(searchTerm.toLowerCase())
+    [
+      inquiry.name,
+      inquiry.email,
+      inquiry.phone,
+      inquiry.location,
+      inquiry.service,
+      inquiry.message,
+    ].some((field) =>
+      String(field || "")
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase())
     )
   );
+
   const toggleMessage = (id) => {
-    setExpandedMessageId(expandedMessageId === id ? null : id);
+    setExpandedMessageId((prev) => (prev === id ? null : id));
   };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br ">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-4 bg-white shadow-sm p-1 ">
-          <h1 className="text-2xl font-bold bg-gray-50 text-gray-900 px-4 py-1 m-1 border border-gray-200">
-            Recent Customer Inquiries
-          </h1>
-          {/* <p className="text-red-700">Manage customer messages and requests</p> */}
+    <div className="bg-white rounded-xl border border-neutral-200/80 shadow-sm overflow-hidden">
+      {/* Table Header & Search Toolbar */}
+      <div className="p-4 sm:p-5 border-b border-neutral-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold text-neutral-900 tracking-tight">
+            {title}
+          </h2>
+          <p className="text-xs text-neutral-500 mt-0.5">
+            Showing{" "}
+            <span className="font-semibold text-neutral-800">
+              {filteredInquiries.length}
+            </span>{" "}
+            of {inquiries.length} total inquiries
+          </p>
         </div>
 
-        {/* Search & Refresh */}
-        {/* <div className="mb-6 flex gap-4 items-center">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-red-500" size={20} />
+        <div className="flex items-center gap-2.5">
+          <div className="relative flex-1 sm:w-64">
+            <Search
+              size={15}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
+            />
             <input
               type="text"
-              placeholder="Search inquiries..."
-              className="w-full pl-10 pr-4 py-3 border-2 border-red-200 rounded-lg focus:border-red-400 focus:outline-none bg-white"
+              placeholder="Search name, email, phone..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 text-sm bg-neutral-50 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500 transition-colors"
             />
           </div>
+
           <button
-            className="flex items-center gap-2 px-4 py-3 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+            type="button"
             onClick={fetchInquiries}
+            title="Refresh inquiries"
+            className="p-2 rounded-lg border border-neutral-200 text-neutral-600 hover:text-red-600 hover:border-red-300 bg-white transition-colors cursor-pointer shrink-0"
           >
-            <RefreshCw size={18} />
-            Refresh
+            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
           </button>
-        </div> */}
+        </div>
+      </div>
 
-        {/* Table */}
-        <div className="bg-white overflow-auto  shadow-lg border-2 border-gray-100">
-          <table className="w-[100rem] border-collapse border border-gray-300">
-            <thead>
-              <tr className="bg-gray100 bg-red-500 text-white text-center">
-                <th className="border border-gray-300 px-4 py-2 ">S.No</th>
-                <th className="border border-gray-300 px-4 py-2 ">Name</th>
-                <th className="border border-gray-300 px-4 py-2 ">Email</th>
-                <th className="border border-gray-300 px-4 py-2 ">Phone</th>
-                <th className="border border-gray-300 px-4 py-2 ">Location</th>
-                <th className="border border-gray-300 px-4 py-2 ">Service</th>
-                <th className="border border-gray-300 px-4 py-2 ">
-                  Project Type
-                </th>
-                <th className="border border-gray-300 px-4 py-2 ">Plot Size</th>
-                <th className="border border-gray-300 px-4 py-2 ">Message</th>
-                <th className="border border-gray-300 px-4 py-2 ">Date</th>
-                <th className="border border-gray-300 px-4 py-2 text-center">
-                  Action
-                </th>
+      {/* Responsive Table */}
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[960px] text-sm text-left border-collapse">
+          <thead>
+            <tr className="bg-neutral-900 text-neutral-100 text-[11px] uppercase tracking-[0.1em]">
+              <th className="px-4 py-3 font-semibold w-12">#</th>
+              <th className="px-4 py-3 font-semibold">Name</th>
+              <th className="px-4 py-3 font-semibold">Email</th>
+              <th className="px-4 py-3 font-semibold whitespace-nowrap">Phone</th>
+              <th className="px-4 py-3 font-semibold">Location</th>
+              <th className="px-4 py-3 font-semibold">Service</th>
+              <th className="px-4 py-3 font-semibold whitespace-nowrap">Project Type</th>
+              <th className="px-4 py-3 font-semibold whitespace-nowrap">Plot Size</th>
+              <th className="px-4 py-3 font-semibold min-w-[200px]">Message</th>
+              <th className="px-4 py-3 font-semibold whitespace-nowrap">Date</th>
+              <th className="px-4 py-3 font-semibold text-center">Action</th>
+            </tr>
+          </thead>
+
+          <tbody className="divide-y divide-neutral-100">
+            {loading && (
+              <tr>
+                <td colSpan={11} className="px-4 py-6">
+                  <Loader compact label="Loading inquiries..." />
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {filteredInquiries.map((inquiry, index) => (
-                <tr key={inquiry._id} className="hover:bg-gray-50">
-                  <td className="border border-gray-300 px-4 py-2">
-                    {index + 1}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2 font-medium">
-                    {inquiry.name?inquiry.name:'--'}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2">
-                    {inquiry.email}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2">
-                    {inquiry.phone}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2">
-                    {inquiry.service}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2">
-                    {inquiry.location?inquiry.location:'--'}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2">
-                    {inquiry.projectType?inquiry.projectType:'--'}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2">
-                    {inquiry.plotSize?inquiry.plotSize:'--'}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2 max-w-xs">
-                    <div className="relative">
-                      <div
-                        className={`${
-                          expandedMessageId === inquiry._id
-                            ? ""
-                            : "line-clamp-2"
-                        }`}
-                      >
-                        {inquiry.message}
-                      </div>
-                      {inquiry.message.length > 100 && (
-                        <button
-                          className="mt-1 text-red-600 hover:text-red-800 text-sm flex items-center gap-1"
-                          onClick={() => toggleMessage(inquiry._id)}
-                        >
-                          {expandedMessageId === inquiry._id ? (
-                            <>
-                              <EyeOff size={14} />
-                              Show less
-                            </>
-                          ) : (
-                            <>
-                              <Eye size={14} />
-                              Read more
-                            </>
-                          )}
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2">
-                    {inquiry.createdAt ? formatDate(inquiry.createdAt) : "N/A"}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2 text-center">
-                    <button
-                      onClick={() => handleDelete(inquiry._id)}
-                      className="text-red-600 hover:text-red-800 p-1 rounded hover:bg-red-50"
-                      title="Delete inquiry"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            )}
 
-        {/* Footer */}
-        <div className="mt-4  text-red-600">
-          Showing {filteredInquiries.length} inquiries
-        </div>
+            {!loading && filteredInquiries.length === 0 && (
+              <tr>
+                <td colSpan={11} className="px-4 py-12 text-center">
+                  <Inbox
+                    size={32}
+                    className="mx-auto text-neutral-300 mb-2"
+                  />
+                  <p className="text-sm font-medium text-neutral-600">
+                    No matching inquiries found
+                  </p>
+                  {searchTerm && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchTerm("")}
+                      className="mt-2 text-xs font-semibold text-red-600 hover:underline cursor-pointer"
+                    >
+                      Clear search
+                    </button>
+                  )}
+                </td>
+              </tr>
+            )}
+
+            {!loading &&
+              filteredInquiries.map((inquiry, index) => {
+                const msg = String(inquiry.message || "");
+                const isExpanded = expandedMessageId === inquiry._id;
+
+                return (
+                  <tr
+                    key={inquiry._id || index}
+                    className="hover:bg-red-50/40 transition-colors"
+                  >
+                    <td className="px-4 py-3.5 text-xs font-mono text-neutral-400">
+                      {String(index + 1).padStart(2, "0")}
+                    </td>
+                    <td className="px-4 py-3.5 font-semibold text-neutral-900 whitespace-nowrap">
+                      {inquiry.name || "—"}
+                    </td>
+                    <td className="px-4 py-3.5 text-neutral-600">
+                      {inquiry.email || "—"}
+                    </td>
+                    <td className="px-4 py-3.5 text-neutral-700 whitespace-nowrap font-mono text-xs">
+                      {inquiry.phone || "—"}
+                    </td>
+                    {/* Fixed swapped Location & Service columns */}
+                    <td className="px-4 py-3.5 text-neutral-600">
+                      {inquiry.location || "—"}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      {inquiry.service ? (
+                        <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-100 whitespace-nowrap">
+                          {inquiry.service}
+                        </span>
+                      ) : (
+                        <span className="text-neutral-400">—</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3.5 text-neutral-600 whitespace-nowrap">
+                      {inquiry.projectType || "—"}
+                    </td>
+                    <td className="px-4 py-3.5 text-neutral-600 whitespace-nowrap">
+                      {inquiry.plotSize || "—"}
+                    </td>
+                    <td className="px-4 py-3.5 text-neutral-600 max-w-xs">
+                      {msg ? (
+                        <div>
+                          <p className={isExpanded ? "" : "line-clamp-2"}>
+                            {msg}
+                          </p>
+                          {msg.length > 90 && (
+                            <button
+                              type="button"
+                              onClick={() => toggleMessage(inquiry._id)}
+                              className="mt-1 text-red-600 hover:text-red-800 text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              {isExpanded ? (
+                                <>
+                                  <EyeOff size={13} />
+                                  Show less
+                                </>
+                              ) : (
+                                <>
+                                  <Eye size={13} />
+                                  Read more
+                                </>
+                              )}
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-neutral-400">—</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3.5 text-xs text-neutral-500 whitespace-nowrap">
+                      {formatDate(inquiry.createdAt)}
+                    </td>
+                    <td className="px-4 py-3.5 text-center">
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(inquiry._id)}
+                        title="Delete inquiry"
+                        aria-label="Delete inquiry"
+                        className="p-2 rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+          </tbody>
+        </table>
       </div>
     </div>
   );

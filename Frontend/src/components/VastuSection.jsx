@@ -1,228 +1,677 @@
-import React, { useId } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  ArrowLeft,
   ArrowRight,
-  Building2,
-  Map,
-  Armchair,
-  Compass,
-  ClipboardList,
-  Box,
+  ArrowUpRight,
 } from "lucide-react";
-import Reveal from "./Reveal";
-import twilightVilla from "../assets/banner/services-twilight-villa.jpg";
+
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+// ==================== SERVICE IMAGES ====================
+
+import architectureImg from "../assets/vastu-section/vast1.jpg";
+import interiorImg from "../assets/vastu-section/vast2.jpg";
+import urbanPlanningImg from "../assets/vastu-section/vast3.jpg";
+import consultancyImg from "../assets/vastu-section/vast4.jpg";
+import projectManagementImg from "../assets/vastu-section/vast5.jpg";
+import visualizationImg from "../assets/vastu-section/vast6.jpg";
+
+// ==================== REGISTER GSAP ====================
+
+gsap.registerPlugin(ScrollTrigger);
+
+// ==================== SERVICE DATA ====================
 
 const SERVICES = [
   {
     title: "Architecture Design",
-    icon: Building2,
+    category: "Architecture",
+    image: architectureImg,
     path: "/services/architectural-consultant",
   },
   {
-    title: "Urban Planning",
-    icon: Map,
-    path: "/services/urban-planning",
-  },
-  {
     title: "Interior Design",
-    icon: Armchair,
+    category: "Interiors",
+    image: interiorImg,
     path: "/services/interior-design",
   },
   {
+    title: "Urban Planning",
+    category: "Planning",
+    image: urbanPlanningImg,
+    path: "/services/urban-planning",
+  },
+  {
     title: "Consultancy",
-    icon: Compass,
+    category: "Consultancy",
+    image: consultancyImg,
     path: "/services/engineering-services",
   },
   {
     title: "Project Management",
-    icon: ClipboardList,
+    category: "Management",
+    image: projectManagementImg,
     path: "/services/project-management",
   },
   {
     title: "3D Visualization",
-    icon: Box,
+    category: "Visualization",
+    image: visualizationImg,
     path: "/services/architectural-consultant",
   },
 ];
 
+const formatNumber = (number) =>
+  String(number).padStart(2, "0");
+
+// ==================== MAIN COMPONENT ====================
+
 export default function VastuSection() {
-  const uid = useId().replace(/:/g, "");
-  const clipId = `services-angled-clip-${uid}`;
+  const sectionRef = useRef(null);
+  const sliderRef = useRef(null);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(3);
+
+  const maxIndex = Math.max(
+    0,
+    SERVICES.length - visibleCount
+  );
+
+  const progress =
+    ((activeIndex + visibleCount) / SERVICES.length) * 100;
+
+  // ==================== RESPONSIVE SLIDER ====================
+
+  useEffect(() => {
+    const updateLayout = () => {
+      let count = 3;
+
+      if (window.innerWidth < 640) {
+        count = 1;
+      } else if (window.innerWidth < 1024) {
+        count = 2;
+      }
+
+      setVisibleCount(count);
+
+      const slider = sliderRef.current;
+
+      if (!slider) return;
+
+      const firstCard = slider.children[0];
+      const secondCard = slider.children[1];
+
+      if (firstCard && secondCard) {
+        const step =
+          secondCard.offsetLeft - firstCard.offsetLeft;
+
+        if (step <= 0) return;
+
+        const index = Math.round(
+          slider.scrollLeft / step
+        );
+
+        setActiveIndex(
+          Math.max(
+            0,
+            Math.min(index, SERVICES.length - count)
+          )
+        );
+      }
+    };
+
+    updateLayout();
+
+    window.addEventListener("resize", updateLayout);
+
+    return () => {
+      window.removeEventListener("resize", updateLayout);
+    };
+  }, []);
+
+  // ==================== CAROUSEL NAVIGATION ====================
+
+  const goToSlide = (index) => {
+    const slider = sliderRef.current;
+
+    if (!slider) return;
+
+    const nextIndex = Math.max(
+      0,
+      Math.min(index, maxIndex)
+    );
+
+    const firstCard = slider.children[0];
+    const targetCard = slider.children[nextIndex];
+
+    if (!firstCard || !targetCard) return;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    slider.scrollTo({
+      left: targetCard.offsetLeft - firstCard.offsetLeft,
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  };
+
+  const handleScroll = () => {
+    const slider = sliderRef.current;
+
+    if (!slider) return;
+
+    const firstCard = slider.children[0];
+    const secondCard = slider.children[1];
+
+    if (!firstCard || !secondCard) return;
+
+    const step =
+      secondCard.offsetLeft - firstCard.offsetLeft;
+
+    if (step <= 0) return;
+
+    const index = Math.round(
+      slider.scrollLeft / step
+    );
+
+    setActiveIndex(
+      Math.max(0, Math.min(index, maxIndex))
+    );
+  };
+
+  // ==================== GSAP ANIMATIONS ====================
+
+  useLayoutEffect(() => {
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      "(prefers-reduced-motion: no-preference)",
+      () => {
+        const ctx = gsap.context(() => {
+
+          // Header reveal
+
+          gsap.fromTo(
+            "[data-service-header]",
+            {
+              y: 30,
+              opacity: 0,
+            },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.9,
+              stagger: 0.12,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top 85%",
+                once: true,
+              },
+            }
+          );
+
+          // Architectural divider reveal
+
+          gsap.fromTo(
+            "[data-service-divider]",
+            {
+              scaleX: 0,
+              transformOrigin: "left center",
+            },
+            {
+              scaleX: 1,
+              duration: 1.1,
+              ease: "power3.inOut",
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top 85%",
+                once: true,
+              },
+            }
+          );
+
+          // Alternate masked image reveal
+
+          const cards = gsap.utils.toArray(
+            "[data-service-card]"
+          );
+
+          cards.forEach((card, index) => {
+  const image = card.querySelector("[data-service-image]");
+  const content = card.querySelector("[data-service-content]");
+
+  if (!image || !content) return;
+
+  const isEven = index % 2 === 0;
+
+  const timeline = gsap.timeline({
+    scrollTrigger: {
+      trigger: sliderRef.current,
+      start: "top 85%",
+      toggleActions: "play none none reset",
+    },
+    delay: (index % 3) * 0.18,
+  });
+
+  // Alternate direction image reveal
+
+  timeline.fromTo(
+    image,
+    {
+      clipPath: isEven
+        ? "inset(100% 0% 0% 0%)"
+        : "inset(0% 0% 100% 0%)",
+
+      y: isEven ? 35 : -35,
+    },
+    {
+      clipPath: "inset(0% 0% 0% 0%)",
+      y: 0,
+      duration: 1.5,
+      ease: "power3.inOut",
+    }
+  );
+
+  // Service title reveal
+
+  timeline.fromTo(
+    content,
+    {
+      y: 25,
+      opacity: 0,
+    },
+    {
+      y: 0,
+      opacity: 1,
+      duration: 0.7,
+      ease: "power3.out",
+    },
+    "-=0.4"
+  );
+});
+
+        }, sectionRef);
+
+        return () => ctx.revert();
+      }
+    );
+
+    // ==================== DESKTOP PARALLAX ====================
+
+    mm.add(
+      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const ctx = gsap.context(() => {
+
+          gsap.utils
+            .toArray("[data-service-parallax]")
+            .forEach((image) => {
+              gsap.fromTo(
+                image,
+                {
+                  yPercent: -3,
+                },
+                {
+                  yPercent: 3,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: sectionRef.current,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: 1.2,
+                  },
+                }
+              );
+            });
+
+        }, sectionRef);
+
+        return () => ctx.revert();
+      }
+    );
+
+    return () => mm.revert();
+  }, []);
+
+  // ==================== SECTION UI ====================
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Comprehensive Architectural Services"
-      className="relative bg-[#09090b] text-white pt-10 pb-16 md:pt-12 md:pb-20 lg:pt-14 lg:pb-24 border-t border-white/[0.06] overflow-hidden"
+      className="
+        relative overflow-hidden
+        bg-white text-[#171717]
+        py-8 md:py-10 lg:py-10
+        border-t border-[#E5E5E5]
+      "
     >
-      {/* Subtle Background Architectural Grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.045]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(255,255,255,0.7) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.7) 1px, transparent 1px)",
-          backgroundSize: "64px 64px",
-        }}
-      />
+      <div className="container mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10 xl:px-12">
 
-      {/* Subtle Ambient Crimson Depth Glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/3 w-[420px] h-[300px] rounded-full bg-[#e61922]/[0.08] blur-[120px]"
-      />
+        {/* ==================== TOP LABEL ==================== */}
 
-      <div className="relative z-10 container mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10 xl:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 xl:gap-12 items-center">
-          {/* Left Column: Content & 2x3 Service Grid */}
-          <div className="lg:col-span-6 xl:col-span-6">
-            <Reveal variant="fade" duration={600}>
-              <p className="text-[#ef1c24] text-sm sm:text-[15px] font-semibold tracking-wide mb-3">
-                Expertise
-              </p>
-            </Reveal>
+        <div
+          data-service-header
+          className="flex items-center justify-between gap-4 pb-3"
+        >
+          <div className="flex items-center gap-3">
+            <span className="block h-[2px] w-8 bg-[#C81018]" />
 
-            <Reveal variant="up" delay={60}>
-              <h2 className="text-3xl sm:text-4xl lg:text-[2.85rem] xl:text-[3.35rem] font-bold leading-[1.1] tracking-[-0.025em] text-white">
-                Comprehensive
-                <br />
-                Architectural{" "}
-                <span className="text-[#ef1c24]">Services</span>
-              </h2>
-            </Reveal>
-
-            <Reveal variant="up" delay={120}>
-              <p className="text-gray-300/90 text-base sm:text-[17px] leading-relaxed max-w-lg mt-5 mb-9">
-                From concept to completion, we deliver innovative designs and
-                engineering solutions.
-              </p>
-            </Reveal>
-
-            {/* 2x3 Interactive Service Items */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 max-w-xl mb-10">
-              {SERVICES.map((service, idx) => {
-                const Icon = service.icon;
-                return (
-                  <Reveal
-                    key={service.title}
-                    variant="up"
-                    delay={140 + idx * 55}
-                  >
-                    <Link
-                      to={service.path}
-                      className="group flex items-center gap-3.5 py-1.5 transition-all duration-200 hover:translate-x-1"
-                    >
-                      <span className="w-10 h-10 rounded-lg border border-[#ef1c24]/30 bg-[#ef1c24]/[0.06] group-hover:bg-[#e61922] group-hover:border-[#e61922] flex items-center justify-center shrink-0 transition-all duration-200">
-                        <Icon
-                          size={19}
-                          strokeWidth={1.7}
-                          className="text-[#ef1c24] group-hover:text-white transition-colors"
-                        />
-                      </span>
-                      <span className="text-[15px] font-medium text-gray-100 group-hover:text-white transition-colors">
-                        {service.title}
-                      </span>
-                    </Link>
-                  </Reveal>
-                );
-              })}
-            </div>
-
-            {/* Outlined Pill CTA */}
-            <Reveal variant="up" delay={300}>
-              <Link
-                to="/services"
-                className="inline-flex items-center gap-2.5 rounded-full border border-white/40 hover:border-[#ef1c24] hover:bg-[#e61922] text-white text-sm font-medium px-7 py-3.5 transition-all duration-200 group"
-              >
-                <span>Explore Services</span>
-                <ArrowRight
-                  size={16}
-                  className="transition-transform duration-200 group-hover:translate-x-1"
-                />
-              </Link>
-            </Reveal>
+            <span className="text-[10px] sm:text-xs font-semibold tracking-[0.22em] text-[#62666D] uppercase">
+              Our Expertise
+            </span>
           </div>
 
-          {/* Right Column: Angled Rounded Architectural Visual + Floating 500+ Badge */}
-          <div className="lg:col-span-6 xl:col-span-6 relative">
-            <Reveal variant="scale" delay={140} duration={800}>
-              <div className="relative mx-auto max-w-[680px]">
-                {/* Desktop & Tablet Angled SVG Frame matching reference geometry */}
-                <svg
-                  viewBox="0 0 640 480"
-                  className="w-full h-auto overflow-visible block"
-                  role="img"
-                  aria-label="Modern luxury architectural villa illuminated at twilight"
+          <span className="text-[10px] sm:text-xs tracking-[0.16em] text-[#71717A]">
+            03 / SERVICES
+          </span>
+        </div>
+
+        {/* ==================== DIVIDER ==================== */}
+
+        <div
+          data-service-divider
+          className="h-px w-full bg-[#E5E5E5]"
+        />
+
+        {/* ==================== HEADING AREA ==================== */}
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 items-end pt-5 lg:pt-5 mb-6 lg:mb-6">
+
+          {/* Left Heading */}
+
+          <div
+            data-service-header
+            className="lg:col-span-8"
+          >
+            <h2
+              style={{
+                fontFamily: "'Manrope', sans-serif",
+              }}
+              className="
+                text-[32px] sm:text-[42px]
+                lg:text-[48px] xl:text-[56px]
+                font-semibold leading-[1.12]
+                tracking-[-0.045em]
+              "
+            >
+              Comprehensive
+              <br className="hidden sm:block" />
+              {" "}Architectural{" "}
+
+              <span
+                style={{
+                  fontFamily:
+                    "'Cormorant Garamond', Georgia, serif",
+                }}
+                className="italic font-medium text-[#C81018]"
+              >
+                Services.
+              </span>
+            </h2>
+          </div>
+
+          {/* Right Description */}
+
+          <div
+            data-service-header
+            className="lg:col-span-4 lg:pb-1"
+          >
+            <p className="max-w-[360px] text-sm sm:text-base leading-[1.8] text-[#62666D]">
+              From concept to completion, we deliver
+              innovative designs and engineering solutions.
+            </p>
+
+            <Link
+              to="/services"
+              className="
+                group inline-flex items-center gap-3 mt-5
+                text-[11px] font-semibold uppercase
+                tracking-[0.14em] text-[#C81018]
+              "
+            >
+              <span className="relative">
+                Explore Services
+
+                <span className="absolute -bottom-1 left-0 h-px w-0 bg-[#C81018] transition-all duration-300 group-hover:w-full" />
+              </span>
+
+              <ArrowUpRight
+                size={17}
+                strokeWidth={1.7}
+                className="
+                  transition-transform duration-300
+                  group-hover:translate-x-1
+                  group-hover:-translate-y-1
+                "
+              />
+            </Link>
+          </div>
+        </div>
+
+        {/* ==================== SERVICES GALLERY ==================== */}
+
+        <div
+          ref={sliderRef}
+          onScroll={handleScroll}
+          aria-label="Architectural services gallery"
+          className="
+            relative flex items-start gap-6
+            pb-2 lg:pb-11
+            overflow-x-auto snap-x snap-mandatory
+            [scrollbar-width:none]
+            [&::-webkit-scrollbar]:hidden
+          "
+        >
+          {SERVICES.map((service, index) => {
+            const isCenterCard =
+              visibleCount === 3 && index === activeIndex + 1;
+
+            return (
+              <article
+                key={service.title}
+                data-service-card
+                style={{
+                  transform: isCenterCard
+                    ? "translateY(40px)"
+                    : "translateY(0)",
+                }}
+                className="
+                  shrink-0 snap-start
+                  w-full
+                  sm:w-[calc((100%-24px)/2)]
+                  lg:w-[calc((100%-48px)/3)]
+                  motion-safe:transition-transform
+                  motion-safe:duration-700
+                  motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]
+                "
+              >
+              <Link
+                to={service.path}
+                className="group block"
+              >
+
+                {/* Service Image */}
+
+                <div
+                  data-service-image
+                  className="
+                    relative overflow-hidden
+                    bg-[#F0F0F0]
+                    h-[260px] sm:h-[290px] xl:h-[320px]
+                  "
                 >
-                  <defs>
-                    <clipPath id={clipId}>
-                      <path d="M 192 22 L 548 22 Q 620 22 620 94 L 620 388 Q 620 450 558 450 L 92 450 Q 42 450 58 402 L 136 88 Q 148 22 192 22 Z" />
-                    </clipPath>
-                    <filter
-                      id={`${clipId}-glow`}
-                      x="-20%"
-                      y="-20%"
-                      width="140%"
-                      height="140%"
-                    >
-                      <feGaussianBlur stdDeviation="4" result="blur" />
-                      <feMerge>
-                        <feMergeNode in="blur" />
-                        <feMergeNode in="SourceGraphic" />
-                      </feMerge>
-                    </filter>
-                  </defs>
-
-                  {/* Clipped Twilight Architectural Villa Image */}
-                  <image
-                    href={twilightVilla}
-                    x="0"
-                    y="0"
-                    width="640"
-                    height="480"
-                    preserveAspectRatio="xMidYMid slice"
-                    clipPath={`url(#${clipId})`}
-                  />
-
-                  {/* Subtle Edge Vignette Border */}
-                  <path
-                    d="M 192 22 L 548 22 Q 620 22 620 94 L 620 388 Q 620 450 558 450 L 92 450 Q 42 450 58 402 L 136 88 Q 148 22 192 22 Z"
-                    fill="none"
-                    stroke="rgba(255,255,255,0.12)"
-                    strokeWidth="1.5"
-                  />
-
-                  {/* Signature Glowing Crimson Slant Accent Stroke (Bottom-Left) */}
-                  <path
-                    d="M 118 118 L 40 406 Q 30 444 68 454 L 128 468"
-                    fill="none"
-                    stroke="#ef1c24"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    filter={`url(#${clipId}-glow)`}
-                  />
-                </svg>
-
-                {/* Floating 500+ Projects Done Glass Pill Badge */}
-                <div className="absolute top-3 right-2 sm:top-7 sm:right-5 flex items-center gap-3.5 sm:gap-4 rounded-full bg-[#1a1d24]/82 backdrop-blur-md border border-white/15 pl-2 pr-5 sm:pr-7 py-2 shadow-[0_18px_45px_rgba(0,0,0,0.55)]">
-                  <span className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-[#e61922] shadow-[0_8px_24px_rgba(230,25,34,0.55)] flex items-center justify-center shrink-0">
-                    <Building2
-                      size={22}
-                      strokeWidth={1.75}
-                      className="text-white sm:w-6 sm:h-6"
+                  <div
+                    data-service-parallax={
+                      index % 3 === 1 ? "" : undefined
+                    }
+                    className="absolute inset-0"
+                  >
+                    <img
+                      src={service.image}
+                      alt={service.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="
+                        h-full w-full object-cover
+                        scale-[1.08]
+                        transition-transform
+                        duration-700 ease-out
+                        motion-safe:group-hover:scale-[1.14]
+                      "
                     />
-                  </span>
-                  <div className="leading-tight">
-                    <div className="text-white font-bold text-lg sm:text-2xl tracking-tight">
-                      500+
-                    </div>
-                    <div className="text-gray-300 text-[11px] sm:text-xs font-medium mt-0.5 whitespace-nowrap">
-                      Projects Done
-                    </div>
                   </div>
                 </div>
-              </div>
-            </Reveal>
+
+                {/* Service Content */}
+
+                <div
+                  data-service-content
+                  className="pt-3 pb-3 border-b border-[#DADDE1]"
+                >
+
+                  {/* Service Number & Category */}
+
+                  <div className="flex items-center gap-2.5 mb-1.5">
+                    <span className="text-[11px] font-semibold text-[#C81018]">
+                      {formatNumber(index + 1)}
+                    </span>
+
+                    <span className="w-4 h-px bg-[#BDBDBD]" />
+
+                    <span className="text-[10px] uppercase tracking-[0.17em] text-[#71717A]">
+                      {service.category}
+                    </span>
+                  </div>
+
+                  {/* Service Title & Arrow */}
+
+                  <div className="flex items-center justify-between gap-3">
+                    <h3
+                      className="
+                        text-lg xl:text-[22px]
+                        font-medium tracking-[-0.025em]
+                        transition-colors duration-300
+                        group-hover:text-[#C81018]
+                      "
+                    >
+                      {service.title}
+                    </h3>
+
+                    <ArrowUpRight
+                      size={22}
+                      strokeWidth={1.5}
+                      className="
+                        shrink-0 text-[#C81018]
+                        transition-transform duration-300
+                        group-hover:translate-x-1
+                        group-hover:-translate-y-1
+                      "
+                    />
+                  </div>
+                </div>
+              </Link>
+            </article>
+            );
+          })}
+        </div>
+
+        {/* ==================== CAROUSEL CONTROLS ==================== */}
+
+        <div className="flex items-center gap-5 sm:gap-8 mt-4 lg:mt-4">
+
+          {/* Current Index */}
+
+          <div
+            aria-live="polite"
+            className="flex items-center gap-2 shrink-0 text-xs font-medium tracking-wider"
+          >
+            <span className="text-[#171717]">
+              {formatNumber(activeIndex + 1)}
+            </span>
+
+            <span className="text-[#B5B5B5]">
+              /
+            </span>
+
+            <span className="text-[#71717A]">
+              {formatNumber(SERVICES.length)}
+            </span>
+          </div>
+
+          {/* Progress Bar */}
+
+          <div className="relative flex-1 h-[2px] bg-[#E5E5E5] overflow-hidden">
+            <div
+              className="
+                absolute left-0 top-0 h-full
+                bg-[#C81018]
+                transition-all duration-500 ease-out
+              "
+              style={{
+                width: `${Math.min(progress, 100)}%`,
+              }}
+            />
+          </div>
+
+          {/* Navigation Arrows */}
+
+          <div className="flex items-center gap-2.5">
+
+            {/* Previous Button */}
+
+            <button
+              type="button"
+              aria-label="Previous services"
+              disabled={activeIndex === 0}
+              onClick={() => goToSlide(activeIndex - 1)}
+              className="
+                w-11 h-11 sm:w-12 sm:h-12
+                rounded-full border border-[#DADDE1]
+                flex items-center justify-center
+                text-[#171717]
+                transition-all duration-300
+                hover:bg-[#171717] hover:text-white
+                disabled:opacity-30
+                disabled:cursor-not-allowed
+                disabled:hover:bg-transparent
+                disabled:hover:text-[#171717]
+              "
+            >
+              <ArrowLeft
+                size={19}
+                strokeWidth={1.6}
+              />
+            </button>
+
+            {/* Next Button */}
+
+            <button
+              type="button"
+              aria-label="Next services"
+              disabled={activeIndex >= maxIndex}
+              onClick={() => goToSlide(activeIndex + 1)}
+              className="
+                w-11 h-11 sm:w-12 sm:h-12
+                rounded-full bg-[#C81018]
+                flex items-center justify-center
+                text-white
+                transition-all duration-300
+                hover:bg-[#A50D14]
+                disabled:opacity-30
+                disabled:cursor-not-allowed
+              "
+            >
+              <ArrowRight
+                size={19}
+                strokeWidth={1.6}
+              />
+            </button>
           </div>
         </div>
       </div>

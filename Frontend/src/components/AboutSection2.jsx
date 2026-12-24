@@ -1,230 +1,283 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Calendar, MapPin, Building2, Users } from "lucide-react";
+import { ArrowRight, Calendar, MapPin, Building2, Compass } from "lucide-react";
 import Reveal from "./Reveal";
+// Agar aapka image .jpg ya .webp hai, to extension change kar lijiyega
+import bgAbout from "../assets/banner/bg-about.webp";
 
 const STATS = [
   {
-    index: "01",
     label: "FOUNDED",
     value: "1993",
     sub: "Over 3 Decades",
     icon: Calendar,
   },
   {
-    index: "02",
     label: "HEADQUARTERS",
     value: "Lucknow",
     sub: "Uttar Pradesh, India",
     icon: MapPin,
   },
   {
-    index: "03",
     label: "PROJECTS COMPLETED",
     value: "5k+",
     sub: "Delivered Pan-India",
     icon: Building2,
   },
   {
-    index: "04",
     label: "TEAM MEMBERS",
     value: "27+",
     sub: "Architects & Engineers",
-    icon: Users,
+    icon: Compass,
   },
 ];
 
-const DISCIPLINES = [
-  "Architecture",
-  "Interior Design",
-  "Urban Planning",
-  "Engineering",
-  "Project Management",
-];
-
-export default function AboutSection2() {
-  return (
-    <div className="bg-[#09090b]">
-      <section
-        aria-label="About Agarwal & Associates"
-        className="relative bg-[#09090b] text-white pt-20 pb-16 md:pt-24 md:pb-20 lg:pt-28 lg:pb-24 rounded-b-[2rem] sm:rounded-b-[2.75rem] lg:rounded-b-[3.5rem] border-b border-white/10 overflow-hidden"
+function AboutReveal({
+  controlled,
+  children,
+  className,
+  ...props
+}) {
+  if (controlled) {
+    return (
+      <div
+        data-about-reveal
+        className={className}
       >
-        {/* Subtle Background Architectural Grid */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(255,255,255,0.8) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.8) 1px, transparent 1px)",
-            backgroundSize: "72px 72px",
-          }}
-        />
+        {children}
+      </div>
+    );
+  }
 
-        {/* Ambient Subtle Crimson Glow */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-[10%] w-[420px] h-[420px] rounded-full bg-[#e61922]/[0.07] blur-[110px]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 left-[5%] w-[360px] h-[360px] rounded-full bg-[#e61922]/[0.06] blur-[100px]"
-        />
+  return (
+    <Reveal
+      className={className}
+      {...props}
+    >
+      {children}
+    </Reveal>
+  );
+}
 
-        {/* Oversized Subtle Ghost Watermark */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none hidden lg:block absolute top-8 right-10 select-none text-[110px] xl:text-[140px] font-bold tracking-[0.08em] leading-none text-white/[0.025]"
-        >
-          1993
+export default function AboutSection2({
+  animatedByParent = false,
+}) {
+  return (
+    <section
+      aria-label="About Agarwal & Associates"
+      className="relative overflow-hidden bg-[#F7F4EF] text-[#1C1917] py-12 md:py-16 lg:py-20"
+      style={{
+        backgroundImage: `url(${bgAbout})`,
+        backgroundSize: "cover",
+        backgroundPosition: "bottom center",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
+      {/* Content Layer */}
+      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-5 sm:px-7 lg:px-8">
+  <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 xl:gap-16 items-center">
+
+    {/* ================= LEFT COLUMN ================= */}
+
+    <div className="lg:col-span-6">
+
+      {/* Eyebrow */}
+
+      <AboutReveal
+        controlled={animatedByParent}
+        variant="fade"
+        duration={600}
+      >
+        <div className="flex items-center gap-3 mb-6">
+          <span
+            className="inline-block w-6 h-[1.5px] bg-[#9E2A2B]"
+            aria-hidden="true"
+          />
+
+          <span className="text-[#6B655E] text-xs font-medium tracking-[0.2em] uppercase">
+            Who We Are
+          </span>
         </div>
+      </AboutReveal>
 
-        <div className="relative z-10 container mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10 xl:px-12">
-          {/* Top Editorial Index Bar */}
-          <Reveal variant="fade" duration={600}>
-            <div className="flex items-center justify-between border-b border-white/10 pb-5 mb-12 lg:mb-16">
-              <div className="flex items-center gap-3">
-                <span
-                  className="inline-block w-8 h-[2px] bg-[#ef1c24]"
-                  aria-hidden="true"
-                />
-                <span className="text-gray-300 text-xs sm:text-[13px] font-medium tracking-[0.2em] uppercase">
-                  Who We Are
-                </span>
-              </div>
-              <span className="text-xs font-mono tracking-[0.16em] text-white/35">
-                01 / ABOUT THE PRACTICE
-              </span>
-            </div>
-          </Reveal>
+      {/* Heading */}
 
-          {/* Main Asymmetric Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 xl:gap-16 items-center">
-            {/* Left Side: Editorial Statement */}
-            <div className="lg:col-span-6 xl:col-span-7">
-              <Reveal variant="up" delay={60}>
-                <h2 className="text-3xl sm:text-4xl lg:text-[2.9rem] xl:text-[3.35rem] font-bold leading-[1.1] tracking-[-0.025em] text-white mb-8">
-                  We are transforming spaces through{" "}
-                  <span className="text-[#ef1c24]">architectural</span>{" "}
-                  innovation.
-                </h2>
-              </Reveal>
+      <AboutReveal
+        controlled={animatedByParent}
+        variant="up"
+        delay={60}
+      >
+        <h2
+          className="text-4xl sm:text-5xl lg:text-[3.2rem] font-bold leading-[1.1] tracking-[-0.02em] text-[#1C1917] mb-7"
+          style={{ fontFamily: '"Manrope", sans-serif' }}
+        >
+          We are transforming spaces through{" "}
 
-              <Reveal variant="up" delay={140}>
-                <div className="border-l-2 border-[#ef1c24]/75 pl-5 sm:pl-6 max-w-2xl mb-10">
-                  <p className="text-base sm:text-lg text-gray-300/90 leading-relaxed">
-                    Agarwal &amp; Associates is a premier architecture, design,
-                    and planning firm with projects across all major cities in
-                    India. Every day we impact thousands of people&apos;s lives
-                    with the spaces we create, which is why people are at the
-                    center of everything we do. Designing for the human
-                    experience is what allows us to tackle the toughest
-                    challenges facing modern cities and shape a more sustainable
-                    and inclusive future for India.
-                  </p>
-                </div>
-              </Reveal>
+          <span
+            className="italic text-[#9E2A2B]"
+            style={{
+              fontFamily: '"Cormorant Garamond", serif',
+            }}
+          >
+            architectural innovation.
+          </span>
+        </h2>
+      </AboutReveal>
 
-              <Reveal variant="up" delay={220}>
-                <div className="flex flex-wrap items-center gap-6">
-                  <Link
-                    to="/about"
-                    className="inline-flex items-center gap-2.5 bg-[#e61922] hover:bg-[#cc151d] text-white text-xs sm:text-sm font-semibold tracking-[0.12em] uppercase px-7 py-4 transition-all duration-200 group"
-                  >
-                    <span>Learn More About Us</span>
-                    <ArrowRight
-                      size={16}
-                      className="transition-transform duration-200 group-hover:translate-x-1"
-                    />
-                  </Link>
+      {/* Description and Tagline */}
 
-                  <span className="text-xs sm:text-[13px] tracking-wide text-gray-400">
-                    Trusted across India since{" "}
-                    <strong className="text-white font-semibold">1993</strong>
-                  </span>
-                </div>
-              </Reveal>
-            </div>
+      <AboutReveal
+        controlled={animatedByParent}
+        variant="up"
+        delay={140}
+      >
+        <p className="max-w-xl text-[15px] sm:text-base text-[#44403C] leading-relaxed mb-4">
+          Agarwal &amp; Associates is a premier architecture,
+          design, and planning firm with projects across all
+          major cities in India. Every day we impact thousands
+          of people&apos;s lives with the spaces we create,
+          designing for the human experience while tackling
+          the toughest challenges facing modern cities.
+        </p>
 
-            {/* Right Side: Bespoke 2x2 Architectural Bento Ledger */}
-            <div className="lg:col-span-6 xl:col-span-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {STATS.map((stat, idx) => {
-                  const Icon = stat.icon;
-                  return (
-                    <Reveal
-                      key={stat.label}
-                      variant="up"
-                      delay={120 + idx * 80}
-                      className="h-full"
-                    >
-                      <div className="group relative h-full bg-white/[0.03] border border-white/10 hover:border-[#ef1c24]/50 hover:bg-white/[0.055] p-6 sm:p-7 transition-all duration-300 backdrop-blur-sm overflow-hidden">
-                        {/* Subtle Corner Architectural L-Ticks */}
-                        <span
-                          aria-hidden="true"
-                          className="absolute top-0 left-0 w-3 h-3 border-t border-l border-white/25 group-hover:border-[#ef1c24] transition-colors"
-                        />
-                        <span
-                          aria-hidden="true"
-                          className="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-white/25 group-hover:border-[#ef1c24] transition-colors"
-                        />
+        <p className="text-sm font-medium text-[#292524] mb-9">
+          Designing for modern living and sustainable urban
+          futures.
+        </p>
+      </AboutReveal>
 
-                        {/* Card Top Row */}
-                        <div className="flex items-center justify-between mb-6">
-                          <span className="text-[11px] font-mono tracking-[0.16em] text-white/35 group-hover:text-[#ef1c24] transition-colors">
-                            {stat.index}
-                          </span>
-                          <Icon
-                            size={18}
-                            strokeWidth={1.6}
-                            className="text-gray-400 group-hover:text-white transition-colors"
-                          />
-                        </div>
+      {/* CTA and Trust Text */}
 
-                        {/* Stat Number */}
-                        <div className="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-none mb-2">
-                          {stat.value}
-                        </div>
+      <AboutReveal
+        controlled={animatedByParent}
+        variant="up"
+        delay={220}
+      >
+        <div className="flex flex-wrap items-center gap-6">
 
-                        {/* Labels */}
-                        <p className="text-[11px] font-medium tracking-[0.14em] text-gray-300 uppercase">
-                          {stat.label}
-                        </p>
-                        <p className="text-xs text-gray-500 mt-1">{stat.sub}</p>
+          <Link
+            to="/about"
+            className="inline-flex items-center gap-2.5 bg-[#B8292F] hover:bg-[#9E2A2B] text-white text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-md shadow-sm transition-colors duration-200 group"
+          >
+            <span>Learn More About Us</span>
 
-                        {/* Bottom Hover Red Accent Bar */}
-                        <span
-                          aria-hidden="true"
-                          className="absolute bottom-0 left-0 h-[2px] w-0 bg-[#ef1c24] group-hover:w-full transition-all duration-300"
-                        />
-                      </div>
-                    </Reveal>
-                  );
-                })}
-              </div>
-            </div>
+            <ArrowRight
+              size={15}
+              className="transition-transform duration-200 group-hover:translate-x-1"
+            />
+          </Link>
+
+          <div className="flex items-center gap-3 text-xs sm:text-[13px] text-[#57534E]">
+            <span
+              className="inline-block w-5 h-[1.5px] bg-[#9E2A2B]"
+              aria-hidden="true"
+            />
+
+            <span>
+              Trusted across India since{" "}
+              <strong className="text-[#1C1917] font-semibold">
+                1993
+              </strong>
+            </span>
           </div>
 
-          {/* Bottom Minimal Discipline Strip */}
-          <Reveal variant="fade" delay={260}>
-            <div className="mt-14 lg:mt-20 pt-7 border-t border-white/10 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-              {DISCIPLINES.map((item, idx) => (
-                <div
-                  key={item}
-                  className="flex items-center gap-3 text-[11px] sm:text-xs font-medium tracking-[0.18em] uppercase text-gray-400"
-                >
-                  {idx > 0 && (
-                    <span
-                      className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#ef1c24]"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
-          </Reveal>
         </div>
-      </section>
+      </AboutReveal>
+
     </div>
+
+    {/* ================= RIGHT COLUMN ================= */}
+
+    <div className="lg:col-span-6">
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-[480px]">
+
+        {STATS.map((stat, idx) => {
+          const Icon = stat.icon;
+
+          return (
+            <AboutReveal
+              key={stat.label}
+              controlled={animatedByParent}
+              variant="up"
+              delay={120 + idx * 80}
+              className="h-full"
+            >
+
+              {/* Statistics Card */}
+
+              <div className="group relative h-full bg-[#FAF8F5]/90 backdrop-blur-[2px] rounded-xl p-5 sm:p-6 text-center shadow-[0_8px_30px_rgba(28,25,23,0.05)] border border-[#1C1917]/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(28,25,23,0.08)]">
+
+                {/* Top Left Corner */}
+
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3 left-3 w-5 h-5 border-t-[1.5px] border-l-[1.5px] border-[#9E2A2B]/80"
+                />
+
+                {/* Top Right Corner */}
+
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3 right-3 w-5 h-5 border-t-[1.5px] border-r-[1.5px] border-[#9E2A2B]/80"
+                />
+
+                {/* Bottom Left Corner */}
+
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-3 left-3 w-5 h-5 border-b-[1.5px] border-l-[1.5px] border-[#9E2A2B]/80"
+                />
+
+                {/* Bottom Right Corner */}
+
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-3 right-3 w-5 h-5 border-b-[1.5px] border-r-[1.5px] border-[#9E2A2B]/80"
+                />
+
+                {/* Card Content */}
+
+                <div className="relative z-10 flex flex-col items-center">
+
+                  {/* Icon */}
+
+                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFECE6] text-[#78716C] transition-colors duration-200 group-hover:text-[#9E2A2B]">
+                    <Icon size={18} strokeWidth={1.6} />
+                  </div>
+
+                  {/* Value */}
+
+                  <div className="text-2xl sm:text-[28px] font-semibold tracking-tight text-[#1C1917] leading-none">
+                    {stat.value}
+                  </div>
+
+                  {/* Label */}
+
+                  <p className="mt-2.5 text-[11px] font-semibold tracking-[0.14em] text-[#44403C] uppercase">
+                    {stat.label}
+                  </p>
+
+                  {/* Description */}
+
+                  <p className="mt-1 text-xs text-[#78716C]">
+                    {stat.sub}
+                  </p>
+
+                </div>
+
+              </div>
+
+            </AboutReveal>
+          );
+        })}
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
+    </section>
   );
 }

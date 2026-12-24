@@ -1,19 +1,25 @@
-import React, { useState, useEffect } from "react";
+import React, {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from "react";
+
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Play, X } from "lucide-react";
 import { Link } from "react-router-dom";
-import heroBg from "../assets/banner/hero-dark-model.jpg";
+import heroBg from "../assets/banner/hero-img.png";
+gsap.registerPlugin(ScrollTrigger);
 
 const HERO_VIDEO_URL =
   "https://res.cloudinary.com/diz0v7rws/video/upload/v1756900382/asuyempwma2hzyrrcwid.mp4";
 
 export default function HeroSection() {
-  const [isVisible, setIsVisible] = useState(false);
-  const [isVideoOpen, setIsVideoOpen] = useState(false);
-
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => setIsVisible(true));
-    return () => cancelAnimationFrame(raf);
-  }, []);
+const [isVideoOpen, setIsVideoOpen] = useState(false);
+const heroRef = useRef(null);
+const heroImageRef = useRef(null);
+const heroContentRef = useRef(null);
 
   useEffect(() => {
     if (!isVideoOpen) return;
@@ -27,6 +33,67 @@ export default function HeroSection() {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isVideoOpen]);
+  // ================= HERO EXIT ANIMATION =================
+
+useLayoutEffect(() => {
+  const hero = heroRef.current;
+  const image = heroImageRef.current;
+  const content = heroContentRef.current;
+
+  if (!hero || !image || !content) return;
+
+  const mm = gsap.matchMedia();
+
+  mm.add(
+    "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+    () => {
+      const timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: hero,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+          markers: false,
+        },
+      });
+
+      // Background image parallax and subtle zoom
+      timeline.fromTo(
+        image,
+        {
+          scale: 1,
+          yPercent: 0,
+        },
+        {
+          scale: 1.08,
+          yPercent: 15,
+          duration: 1,
+          ease: "none",
+        },
+        0
+      );
+
+      // Hero content exit animation
+      timeline.fromTo(
+        content,
+        {
+          y: 0,
+          opacity: 1,
+        },
+        {
+          y: -80,
+          opacity: 0,
+          duration: 0.65,
+          ease: "none",
+        },
+        0.1
+      );
+    }
+  );
+
+  return () => mm.revert();
+}, []);
 
   const stats = [
     { value: "500+", label: "Projects" },
@@ -35,102 +102,175 @@ export default function HeroSection() {
   ];
 
   return (
-    <div className="bg-[#09090b]">
+    <div>
       <section
+        ref={heroRef}
         aria-label="Hero"
-        className="relative w-full h-[100svh] min-h-[600px] max-h-[960px] bg-[#0a0a0b] rounded-b-[2rem] sm:rounded-b-[2.75rem] lg:rounded-b-[3.5rem] border-b border-white/10 overflow-hidden flex items-center"
+        className="relative w-full min-h-[100svh] bg-[#171717] overflow-hidden flex items-center"
       >
-        {/* Background Visual Layer */}
-        <div className="absolute inset-0 z-0 pointer-events-none">
-          <img
-            src={heroBg}
-            alt="Luxury modern two-story architectural villa scale model with warm interior lighting"
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            className="w-full h-full object-cover object-[72%_center] lg:object-[66%_center]"
-          />
-          {/* Clean Left Gradient for Crisp Text Contrast */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#09090a] via-[#09090a]/75 md:via-[#09090a]/55 to-transparent w-full lg:w-[68%]" />
-          {/* Subtle Top & Bottom Vignettes */}
-          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/65 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/90 to-transparent" />
-        </div>
+        {/* Static Full-Screen Architectural Background Image */}
+        <img
+          ref={heroImageRef}
+          src={heroBg}
+          alt="Modern architectural residence by Agarwal & Associates with warm lighting and landscaping"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover object-center lg:object-[65%_center] pointer-events-none select-none"
+        />
 
-        {/* Minimal Hero Content */}
-        <div className="relative z-10 w-full pt-20 pb-8">
-          <div className="container mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10 xl:px-12">
+        {/* Subtle Left-to-Right Gradient Overlay for Text Readability */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#171717]/80 via-[#171717]/40 to-transparent pointer-events-none"
+        />
+
+        {/* Subtle Architectural Grid Lines Overlay */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none opacity-[0.07]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.6) 1px, transparent 1px)",
+            backgroundSize: "96px 96px",
+          }}
+        />
+
+        {/* Faint Architectural Blueprint Outline (Upper-Right) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 360 240"
+          fill="none"
+          className="hidden md:block absolute top-24 right-[5%] w-[280px] lg:w-[340px] h-auto text-white/[0.12] pointer-events-none"
+        >
+          <rect x="24" y="36" width="210" height="140" stroke="currentColor" strokeWidth="1" />
+          <rect x="64" y="16" width="190" height="120" stroke="currentColor" strokeWidth="0.75" strokeDasharray="4 4" />
+          <line x1="24" y1="96" x2="234" y2="96" stroke="currentColor" strokeWidth="0.75" />
+          <line x1="128" y1="36" x2="128" y2="176" stroke="currentColor" strokeWidth="0.75" />
+          <path d="M234 176 L310 176 L310 72 L254 72" stroke="currentColor" strokeWidth="0.85" />
+          <circle cx="128" cy="96" r="26" stroke="currentColor" strokeWidth="0.75" strokeDasharray="3 3" />
+          <line x1="12" y1="176" x2="332" y2="176" stroke="currentColor" strokeWidth="0.75" />
+        </svg>
+
+        {/* Left-Aligned Hero Content */}
+        <div
+  ref={heroContentRef}
+  className="relative z-10 w-full px-[6%] lg:px-[6.5%] pt-32 sm:pt-36 lg:pt-[148px] pb-12 lg:pb-14"
+>
+          <div className="max-w-[600px]">
+            {/* Eyebrow Text */}
             <div
-              className={`max-w-[660px] transition-all duration-700 ease-out transform ${
-                isVisible
-                  ? "translate-y-0 opacity-100"
-                  : "translate-y-5 opacity-0"
-              }`}
+              className="hero-fade-up flex items-center gap-3.5 mb-6 lg:mb-7"
+              style={{ animationDelay: "80ms" }}
             >
-              {/* Minimal Eyebrow */}
-              <div className="flex items-center gap-3 mb-5">
+              <span
+                className="inline-block w-8 h-[2px] bg-[#E51B23]"
+                aria-hidden="true"
+              />
+              <span className="text-white text-xs sm:text-[13px] font-medium tracking-[0.24em] uppercase">
+                DESIGN &middot; PLAN &middot; BUILD
+              </span>
+            </div>
+
+            {/* 3-Line Main Heading */}
+            <h1 className="text-[clamp(2.5rem,4.8vw,4.85rem)] leading-[1.08] tracking-[-0.025em]">
+              <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
                 <span
-                  className="inline-block w-8 h-[2px] bg-[#ef1c24]"
-                  aria-hidden="true"
+                  className="hero-line-reveal block text-white font-bold"
+                  style={{
+                    fontFamily: '"Manrope", sans-serif',
+                    animationDelay: "160ms",
+                  }}
+                >
+                  Crafting
+                </span>
+              </span>
+              <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
+                <span
+                  className="hero-line-reveal block text-white font-bold"
+                  style={{
+                    fontFamily: '"Manrope", sans-serif',
+                    animationDelay: "260ms",
+                  }}
+                >
+                  Architectural
+                </span>
+              </span>
+              <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pr-2">
+                <span
+                  className="hero-line-reveal block text-[#C81018] italic font-bold"
+                  style={{
+                    fontFamily: '"Cormorant Garamond", serif',
+                    animationDelay: "360ms",
+                  }}
+                >
+                  Excellence.
+                </span>
+              </span>
+            </h1>
+
+            {/* Description */}
+            <p
+              className="hero-fade-up text-[#F7F6F2]/90 text-base sm:text-lg lg:text-[19px] leading-relaxed max-w-[500px] mt-5 lg:mt-6"
+              style={{ animationDelay: "460ms" }}
+            >
+              We turn ideas into iconic structures, blending innovation with
+              timeless design.
+            </p>
+
+            {/* Action Buttons */}
+            <div
+              className="hero-fade-up flex flex-wrap items-center gap-5 sm:gap-7 mt-6 lg:mt-7"
+              style={{ animationDelay: "560ms" }}
+            >
+              <Link
+                to="/projects"
+                className="inline-flex items-center gap-2.5 bg-[#E51B23] hover:bg-[#C81018] text-white text-sm font-semibold tracking-wide px-6 py-3.5 rounded-[5px] transition-colors duration-200 group"
+              >
+                <span>Explore Our Projects</span>
+                <ArrowRight
+                  size={16}
+                  className="transition-transform duration-200 group-hover:translate-x-1"
                 />
-                <span className="text-gray-300 text-xs sm:text-[13px] font-medium tracking-[0.2em] uppercase">
-                  Design &bull; Plan &bull; Build
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => setIsVideoOpen(true)}
+                className="inline-flex items-center gap-3 text-white/95 hover:text-white text-sm font-medium tracking-wide group cursor-pointer transition-colors"
+              >
+                <span className="w-11 h-11 rounded-full border border-white/60 group-hover:border-white flex items-center justify-center transition-colors">
+                  <Play size={14} className="fill-white text-white ml-0.5" />
                 </span>
-              </div>
+                <span>Watch Our Work</span>
+              </button>
+            </div>
 
-              {/* Clean 2-Line Headline */}
-              <h1 className="text-[2.4rem] sm:text-5xl lg:text-[3.35rem] xl:text-[3.9rem] font-bold leading-[1.08] tracking-[-0.025em]">
-                <span className="block text-white lg:whitespace-nowrap">
-                  Crafting Architectural
-                </span>
-                <span className="block text-[#ef1c24] mt-1">Excellence</span>
-              </h1>
-
-              {/* Short Subtitle */}
-              <p className="text-gray-300/95 text-[15px] sm:text-base lg:text-[17px] leading-relaxed max-w-[430px] mt-5">
-                We turn ideas into iconic structures, blending innovation with
-                timeless design.
-              </p>
-
-              {/* Minimal CTA Row */}
-              <div className="flex flex-wrap items-center gap-6 mt-8">
-                <Link
-                  to="/projects"
-                  className="inline-flex items-center gap-2.5 bg-[#e61922] hover:bg-[#cc151d] text-white text-sm font-medium tracking-wide px-6 py-3.5 transition-all duration-200 group"
-                >
-                  <span>Explore Our Projects</span>
-                  <ArrowRight
-                    size={16}
-                    className="transition-transform duration-200 group-hover:translate-x-1"
-                  />
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={() => setIsVideoOpen(true)}
-                  className="inline-flex items-center gap-3 text-gray-200 hover:text-white text-sm font-medium tracking-wide group cursor-pointer transition-colors"
-                >
-                  <span className="w-10 h-10 rounded-full border border-white/40 group-hover:border-[#ef1c24] flex items-center justify-center transition-colors">
-                    <Play size={13} className="fill-white text-white ml-0.5" />
-                  </span>
-                  <span>Watch Our Work</span>
-                </button>
-              </div>
-
-              {/* Clean Hairline Stats Row */}
-              <div className="mt-10 lg:mt-12 pt-6 border-t border-white/15 max-w-[460px]">
-                <div className="grid grid-cols-3 gap-6">
-                  {stats.map((stat) => (
-                    <div key={stat.label}>
-                      <div className="text-white font-semibold text-xl sm:text-2xl tracking-tight leading-none">
-                        {stat.value}
-                      </div>
-                      <div className="text-gray-400 text-[11px] sm:text-xs tracking-wide mt-1.5">
-                        {stat.label}
-                      </div>
+            {/* Horizontal Statistics */}
+            <div
+              className="hero-fade-up mt-8 lg:mt-10 pt-6 border-t border-white/20 max-w-[500px]"
+              style={{ animationDelay: "660ms" }}
+            >
+              <div className="grid grid-cols-3 divide-x divide-white/25">
+                {stats.map((stat, idx) => (
+                  <div
+                    key={stat.label}
+                    className={
+                      idx === 0
+                        ? "pr-4"
+                        : idx === 1
+                        ? "px-4 sm:px-6"
+                        : "pl-4 sm:pl-6"
+                    }
+                  >
+                    <div className="text-white font-semibold text-2xl sm:text-[28px] tracking-tight leading-none">
+                      {stat.value}
                     </div>
-                  ))}
-                </div>
+                    <div className="text-white/75 text-[11px] sm:text-xs tracking-wide mt-1.5">
+                      {stat.label}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -154,7 +294,7 @@ export default function HeroSection() {
               type="button"
               onClick={() => setIsVideoOpen(false)}
               aria-label="Close video"
-              className="absolute top-3 right-3 z-10 w-10 h-10 bg-black/75 hover:bg-[#e61922] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute top-3 right-3 z-10 w-10 h-10 bg-black/75 hover:bg-[#E51B23] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
             >
               <X size={20} />
             </button>

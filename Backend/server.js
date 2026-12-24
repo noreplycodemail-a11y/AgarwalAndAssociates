@@ -19,7 +19,9 @@ const corsOptions = {
         "https://agarwal-associates-admin.netlify.app",
         "https://architectrajnish.in",
         "https://architectrajnish.in/admin",
-        "https://architectrajnish.vercel.app"
+        "https://architectrajnish.vercel.app",
+        "https://admin-architectrajnish.vercel.app/",
+        "https://admin-architectrajnish.vercel.app"
     ],
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE"],

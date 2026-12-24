@@ -1,293 +1,830 @@
-import { useState, useEffect } from 'react';
-import { MapPin, Calendar, ChevronLeft, ArrowRight, ExternalLink, Share2 } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
-import projectData from '../Data/ProjectData';
-import Breadcrumb from '../components/Breadcrumb';
-import InquiryModal from '../components/InquiryModal';
-import { fetchProjectData } from '../redux/dataSlice';
-import { useDispatch, useSelector } from 'react-redux';
+import React, { useState, useEffect, useMemo, useCallback } from "react";
+import {
+  MapPin,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  ArrowRight,
+  ArrowUpRight,
+  Building2,
+  Images,
+  Maximize2,
+  X,
+  Home,
+} from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchProjectData } from "../redux/dataSlice";
+import InquiryModal from "../components/InquiryModal";
+import Reveal from "../components/Reveal";
 
-// const projectData = [
-//   {
-//     id: 1,
-//     title: 'Urban Renewal Center',
-//     slug: 'urban-renewal-center',
-//     category: 'public',
-//     location: 'New York, USA',
-//     year: '2023',
-//     image: 'https://picsum.photos/800/600?random=1',
-//     description: 'A community-focused development revitalizing an underutilized urban space.'
-//   },
-//   {
-//     id: 2,
-//     title: 'Evergreen Corporate Park',
-//     slug: 'evergreen-corporate-park',
-//     category: 'commercial',
-//     location: 'Bangalore, India',
-//     year: '2022',
-//     image: 'https://picsum.photos/800/600?random=2',
-//     description: 'Biophilic design principles integrated into a modern office campus.',
-//     // details: {
-//     //   client: 'Evergreen Technologies Ltd.',
-//     //   size: '120,000 sq ft',
-//     //   services: ['Architectural Design', 'Interior Design', 'Landscape Design', 'Sustainability Consulting'],
-//     //   challenge: 'Creating a corporate environment that promotes employee wellbeing and productivity while meeting ambitious sustainability goals in a dense urban context.',
-//     //   solution: 'Our approach centered on biophilic design principles that bring nature into the workplace. The campus features extensive green spaces, natural materials, abundant daylight, and living walls throughout the complex. The building's orientation maximizes natural light while minimizing heat gain, and advanced smart building systems optimize energy and water usage.',
-//     //   result: 'The completed project achieved LEED Platinum certification and has become a landmark example of sustainable commercial architecture in Bangalore. Post-occupancy surveys show a 27% increase in employee satisfaction and a 15% reduction in absenteeism compared to the client's previous facilities.',
-//     //   otherImages: [
-//     //     'https://picsum.photos/800/600?random=21',
-//     //     'https://picsum.photos/800/600?random=22',
-//     //     'https://picsum.photos/800/600?random=23',
-//     //     'https://picsum.photos/800/600?random=24',
-//     //     'https://picsum.photos/800/600?random=25'
-//     //   ]
-//     // }
-//   },
-//   {
-//     id: 3,
-//     title: 'Seaside Residences',
-//     slug: 'seaside-residences',
-//     category: 'residential',
-//     location: 'Melbourne, Australia',
-//     year: '2024',
-//     image: 'https://picsum.photos/800/600?random=3',
-//     description: 'Luxury apartments designed to harmonize with their coastal surroundings.'
-//   },
-//   {
-//     id: 4,
-//     title: 'Green Valley School',
-//     slug: 'green-valley-school',
-//     category: 'educational',
-//     location: 'Portland, USA',
-//     year: '2021',
-//     image: 'https://picsum.photos/800/600?random=4',
-//     description: 'A net-zero energy educational facility designed for 21st-century learning.'
-//   }
-// ];
+const GRID_STYLE = {
+  backgroundImage: `
+    linear-gradient(to right, #D8D4CD35 1px, transparent 1px),
+    linear-gradient(to bottom, #D8D4CD35 1px, transparent 1px)
+  `,
+  backgroundSize: "32px 32px",
+};
 
-export default function ProjectDetail() {
-  const { slug } = useParams();
-  const [project, setProject] = useState(null);
-  const [relatedProjects, setRelatedProjects] = useState([]);
-  const [activeTab, setActiveTab] = useState('overview');
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [modalOpen, setModalOpen] = useState(false);
-  const dispatch = useDispatch()
-const { projectData, error, status } = useSelector((state) => state.data);
+function extractProjectImages(project) {
+  if (!project) return [];
+  const rawList = [];
 
-console.log(projectData)
-useEffect(()=>{
-  dispatch(fetchProjectData())
-},[dispatch])
-
-  useEffect(() => {
-    // Find the current project by slug
-    const currentProject = projectData.find(project => project.slug === slug);
-    setProject(currentProject);
-    console.log(currentProject)
-    
-    // Reset active image when project changes
-    setActiveImageIndex(0);
-    
-   
-    if (currentProject) {
-      const otherProjects = projectData
-        .filter(item => item.id !== currentProject.id && item.category === currentProject.category)
-        .slice(0, 3);
-        
-      if (otherProjects.length < 3) {
-        // If not enough projects in the same category, add some from other categories
-        const moreProjects = projectData
-          .filter(item => item.id !== currentProject.id && item.category !== currentProject.category)
-          .slice(0, 3 - otherProjects.length);
-          
-        setRelatedProjects([...otherProjects, ...moreProjects]);
-      } else {
-        setRelatedProjects(otherProjects);
-      }
+  const pushNested = (val) => {
+    if (!val) return;
+    if (Array.isArray(val)) {
+      val.forEach(pushNested);
+    } else if (typeof val === "string") {
+      const trimmed = val.trim();
+      if (trimmed) rawList.push(trimmed);
+    } else if (typeof val === "object") {
+      if (val.url) pushNested(val.url);
+      else if (val.secure_url) pushNested(val.secure_url);
+      else if (val.src) pushNested(val.src);
     }
-  }, [slug, projectData]);
-
-  if (!project) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <p className="text-xl font-medium">Loading...</p>
-      </div>
-    );
-  }
-
-  const projectDetails = project.details || {
-    client: 'Information not available',
-    size: 'Information not available',
-    services: ['Architectural Design'],
-    challenge: 'Information not available',
-    solution: 'Information not available',
-    result: 'Information not available',
-    mainImageUrl: project.mainImageUrl,
-    otherImages: [project.otherImages]
   };
- const formattedDate = (date) =>
-  new Date(date).toLocaleDateString("en-GB", {
+
+  pushNested(project.mainImageUrl);
+  pushNested(project.details?.mainImageUrl);
+  pushNested(project.image);
+  pushNested(project.otherImages);
+  pushNested(project.details?.otherImages);
+  pushNested(project.galleryImages);
+  pushNested(project.images);
+
+  // Deduplicate while keeping the main image first
+  return [...new Set(rawList.filter(Boolean))];
+}
+
+function getGallerySpanClass(idx, total) {
+  if (total === 1) return "sm:col-span-2 md:col-span-6";
+  if (total === 2) return "md:col-span-3";
+  if (total === 4) return "md:col-span-3";
+  const remainder = total % 3;
+  if (remainder === 2 && idx >= total - 2) return "md:col-span-3";
+  if (remainder === 1 && idx >= total - 4) return "md:col-span-3";
+  return "md:col-span-2";
+}
+
+function getProjectId(item) {
+  return item?._id || item?.id || item?.slug || "";
+}
+
+function getProjectCover(item) {
+  if (!item) return "";
+  return (
+    item.mainImageUrl ||
+    item.details?.mainImageUrl ||
+    item.image ||
+    (Array.isArray(item.otherImages) && item.otherImages[0]) ||
+    ""
+  );
+}
+
+function formatDate(date) {
+  if (!date) return "";
+  const dt = new Date(date);
+  if (Number.isNaN(dt.getTime())) return String(date);
+  return dt.toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
   });
+}
+
+export default function ProjectDetail() {
+  const { slug } = useParams();
+  const dispatch = useDispatch();
+  const { projectData, status } = useSelector((state) => state.data);
+
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!Array.isArray(projectData) || projectData.length === 0) {
+      dispatch(fetchProjectData());
+    }
+  }, [dispatch, projectData]);
+
+  const project = useMemo(() => {
+    if (!Array.isArray(projectData)) return null;
+    return projectData.find((item) => item.slug === slug) || null;
+  }, [projectData, slug]);
+
+  const allImages = useMemo(() => extractProjectImages(project), [project]);
+
+  const relatedProjects = useMemo(() => {
+    if (!project || !Array.isArray(projectData)) return [];
+    const currentId = getProjectId(project);
+    const sameCategory = projectData
+      .filter(
+        (item) =>
+          getProjectId(item) !== currentId &&
+          String(item.category || "").toLowerCase() ===
+            String(project.category || "").toLowerCase()
+      )
+      .slice(0, 3);
+
+    if (sameCategory.length >= 3) return sameCategory;
+
+    const others = projectData
+      .filter(
+        (item) =>
+          getProjectId(item) !== currentId &&
+          String(item.category || "").toLowerCase() !==
+            String(project.category || "").toLowerCase()
+      )
+      .slice(0, 3 - sameCategory.length);
+
+    return [...sameCategory, ...others];
+  }, [project, projectData]);
+
+  // Reset image viewer when navigating between projects
+  useEffect(() => {
+    setActiveImageIndex(0);
+    setLightboxOpen(false);
+  }, [slug]);
+
+  const goPrev = useCallback(() => {
+    if (allImages.length <= 1) return;
+    setActiveImageIndex((prev) =>
+      prev === 0 ? allImages.length - 1 : prev - 1
+    );
+  }, [allImages.length]);
+
+  const goNext = useCallback(() => {
+    if (allImages.length <= 1) return;
+    setActiveImageIndex((prev) =>
+      prev === allImages.length - 1 ? 0 : prev + 1
+    );
+  }, [allImages.length]);
+
+  // Keyboard support for gallery & lightbox
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setLightboxOpen(false);
+      else if (e.key === "ArrowLeft") goPrev();
+      else if (e.key === "ArrowRight") goNext();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [lightboxOpen, goPrev, goNext]);
+
+  // Loading state
+  if (!project && (status === "loading" || !Array.isArray(projectData) || projectData.length === 0)) {
+    return (
+      <div className="min-h-screen bg-[#F9F7F3] flex flex-col">
+        <div className="h-28 bg-[#121110]" />
+        <section className="flex-1 flex flex-col items-center justify-center px-6 py-24">
+          <div className="relative w-14 h-14 flex items-center justify-center">
+            <div className="absolute inset-0 rounded-full border-2 border-[#E5E0D8]" />
+            <div className="absolute inset-0 rounded-full border-2 border-[#9E1C22] border-t-transparent animate-spin" />
+            <span className="text-[11px] font-bold tracking-wider text-[#171717]">
+              AA
+            </span>
+          </div>
+          <p className="mt-4 text-sm font-medium text-[#62605B] tracking-wide">
+            Loading project details...
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  // Not found state
+  if (!project) {
+    return (
+      <div className="min-h-screen bg-[#F9F7F3] flex flex-col">
+        <div className="h-28 bg-[#121110]" />
+        <section
+          className="flex-1 flex flex-col items-center justify-center px-6 py-24 text-center"
+          style={{ fontFamily: "'Manrope', sans-serif" }}
+        >
+          <p className="text-xs font-mono tracking-[0.2em] uppercase text-[#9E1C22] mb-3">
+            404 / Not Found
+          </p>
+          <h1
+            className="text-3xl sm:text-5xl font-bold text-[#171717] mb-4"
+            style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+          >
+            Project Not Found.
+          </h1>
+          <p className="text-sm text-[#62605B] max-w-md mb-8">
+            We couldn&apos;t locate this project in our portfolio. It may have
+            been updated or moved.
+          </p>
+          <Link
+            to="/projects"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#9E1C22] hover:bg-[#82151A] text-white text-sm font-semibold transition-colors"
+          >
+            <ChevronLeft size={16} />
+            <span>Back to All Projects</span>
+          </Link>
+        </section>
+      </div>
+    );
+  }
+
+  const activeImage = allImages[activeImageIndex] || allImages[0] || "";
+  const updatedLabel = formatDate(project.updatedAt || project.createdAt || project.year);
+
   return (
     <>
       <InquiryModal isOpen={modalOpen} closeModal={() => setModalOpen(false)} />
-    <Breadcrumb 
-          title="Project Detail" 
-          items={[
-            { name: "Projects", path: "/Projects" },
-            { name: "Project Detail", path: `/project/${slug}` },
-          ]}
-        //   bgImage="/path-to-your-image.jpg"
+
+      <div
+        className="relative bg-[#F9F7F3] text-[#171717] min-h-screen overflow-x-clip"
+        style={{ fontFamily: "'Manrope', sans-serif" }}
+      >
+        {/* Subtle Architectural Blueprint Grid */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={GRID_STYLE}
         />
-   
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      {/* Back Button */}
-      <Link to="/projects" className="inline-flex items-center text-red-600 hover:text-red-800 font-medium mb-6 group transition-all">
-        <ChevronLeft className="w-5 h-5 mr-1 group-hover:-translate-x-1 transition-transform" />
-        Back to all projects
-      </Link>
-      
-      {/* Project Header */}
-      <div className="mb-10">
-        <span className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-medium capitalize">{project.category}</span>
-        <h1 className="text-2xl md:text-5xl font-bold mt-4 mb-6 leading-tight">{project.title}</h1>
-        
-        <div className="flex flex-wrap items-center text-gray-600 gap-6 mb-8">
-          <div className="flex items-center">
-            <MapPin className="w-4 h-4 mr-1" />
-            <span>{project.location}</span>
-          </div>
-          <div className="flex items-center">
-            <Calendar className="w-4 h-4 mr-1" />
-            <span>{formattedDate(project.updatedAt)}</span>
-          </div>
-         
-        </div>
-      </div>
-      
-      {/* Main Content Area */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 lg:gap-12">
-        {/* Project Gallery - Takes 2/3 of the space on desktop */}
-        <div className="lg:col-span-2">
-          <div className="rounded-xl overflow-hidden mb-6">
-            {console.log(projectDetails)}
-            <img 
-              src={projectDetails.mainImageUrl} 
-              alt={`${project.title} - Image ${activeImageIndex + 1}`} 
-              className="w-full h-96 md:h-[500px] object-cover"
+
+        {/* Cinematic Dark Full-Bleed Project Hero Banner (keeps transparent white header razor-sharp) */}
+        <section className="relative z-10 min-h-[340px] sm:min-h-[400px] lg:min-h-[440px] flex items-end overflow-hidden bg-[#121110]">
+          {/* Background Cover Photo */}
+          {(allImages[0] || "") && (
+            <img
+              src={allImages[0]}
+              alt={project.title}
+              className="absolute inset-0 w-full h-full object-cover object-center scale-[1.03]"
             />
-          </div>
-          
-          {/* Thumbnail Gallery */}
-          {projectDetails.otherImages.length > 1 && (
-            <div className="grid grid-cols-5 gap-3">
-              {projectDetails.otherImages.map((image, index) => (
-                <button 
-                  key={index}
-                  className={`rounded-lg overflow-hidden ${activeImageIndex === index ? 'ring-2 ring-red-500' : 'opacity-70 hover:opacity-100'}`}
-                  onClick={() => setActiveImageIndex(index)}
+          )}
+
+          {/* Rich Dark Architectural Scrim (Stronger at top for header legibility & bottom for title) */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/45 to-black/85"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent"
+          />
+
+          {/* Hero Content */}
+          <div className="relative z-10 w-full container mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 pb-10 sm:pb-12">
+            {/* Breadcrumb + Back Link Row */}
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+              <nav
+                aria-label="Breadcrumb"
+                className="flex items-center gap-2 text-xs text-white/75 overflow-x-auto whitespace-nowrap"
+              >
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-1 hover:text-white transition-colors"
                 >
-                  <img 
-                    src={image} 
-                    alt={`Thumbnail ${index + 1}`} 
-                    className="w-full h-20 object-cover"
+                  <Home size={13} />
+                  <span>Home</span>
+                </Link>
+                <ChevronRight size={13} className="text-white/40 shrink-0" />
+                <Link
+                  to="/projects"
+                  className="hover:text-white transition-colors"
+                >
+                  Projects
+                </Link>
+                <ChevronRight size={13} className="text-white/40 shrink-0" />
+                <span className="text-white font-semibold truncate max-w-[200px] sm:max-w-[320px]">
+                  {project.title}
+                </span>
+              </nav>
+
+              <Link
+                to="/projects"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.12em] uppercase text-white/90 hover:text-[#FF4D55] transition-colors group shrink-0"
+              >
+                <ChevronLeft
+                  size={15}
+                  className="transition-transform group-hover:-translate-x-0.5"
+                />
+                <span>All Projects</span>
+              </Link>
+            </div>
+
+            {/* Category + Photo Count */}
+            <div className="flex flex-wrap items-center gap-2.5 mb-3.5">
+              {project.category && (
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/14 backdrop-blur-md border border-white/20 text-[11px] font-semibold tracking-[0.16em] uppercase text-white">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#E51B23]" />
+                  {project.category}
+                </span>
+              )}
+              {allImages.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[11px] font-medium text-white/90">
+                  <Images size={12} className="text-[#FF4D55]" />
+                  {allImages.length}{" "}
+                  {allImages.length === 1 ? "Photo" : "Photos"}
+                </span>
+              )}
+            </div>
+
+            {/* Title */}
+            <h1
+              className="text-3xl sm:text-5xl lg:text-[3.6rem] font-bold tracking-[-0.02em] leading-[1.06] text-white max-w-4xl drop-shadow-sm"
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+            >
+              {project.title}
+            </h1>
+
+            {/* Red Accent Bar + Meta */}
+            <div className="w-16 h-[3px] bg-[#E51B23] rounded-full mt-4 mb-4" />
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/85">
+              {project.location && (
+                <span className="inline-flex items-center gap-2">
+                  <MapPin size={15} className="text-[#FF4D55] shrink-0" />
+                  <span>{project.location}</span>
+                </span>
+              )}
+              {updatedLabel && (
+                <span className="inline-flex items-center gap-2">
+                  <Calendar size={15} className="text-[#FF4D55] shrink-0" />
+                  <span>{updatedLabel}</span>
+                </span>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Main Showcase Area: Gallery Stage + Sticky Project Dossier */}
+        <section className="relative z-10 py-8 sm:py-12 lg:py-14">
+          <div className="container mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8">
+              {/* LEFT: Primary Interactive Image Stage + Thumbnail Strip + Full Contact Sheet */}
+              <div className="lg:col-span-8 space-y-6">
+                {/* Main Image Frame */}
+                <div className="relative bg-white p-2.5 sm:p-3.5 rounded-2xl border border-[#E5E0D8] shadow-[0_24px_60px_-28px_rgba(28,25,23,0.18)]">
+                  {/* Corner Architectural L-Ticks */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 left-0 w-7 h-7 border-t-[2.5px] border-l-[2.5px] border-[#9E1C22] rounded-tl-2xl z-20"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-0 right-0 w-7 h-7 border-b-[2px] border-r-[2px] border-[#171717]/25 rounded-br-2xl z-20"
+                  />
+
+                  <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#1C1917] group">
+                    {activeImage && (
+                      <img
+                        key={activeImage}
+                        src={activeImage}
+                        alt={`${project.title} - Photo ${activeImageIndex + 1}`}
+                        onClick={() => setLightboxOpen(true)}
+                        className="content-swap-enter w-full h-full object-cover cursor-zoom-in transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                      />
+                    )}
+
+                    {/* Subtle Gradient Scrim */}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15" />
+
+                    {/* Top-Right Fullscreen Lightbox Trigger */}
+                    <button
+                      type="button"
+                      onClick={() => setLightboxOpen(true)}
+                      aria-label="Open image fullscreen"
+                      className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/90 hover:bg-[#9E1C22] text-[#171717] hover:text-white flex items-center justify-center shadow-md backdrop-blur-sm transition-all duration-200 cursor-pointer"
+                    >
+                      <Maximize2 size={16} />
+                    </button>
+
+                    {/* Prev / Next Overlay Arrows */}
+                    {allImages.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={goPrev}
+                          aria-label="Previous project image"
+                          className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-[#171717] text-[#171717] hover:text-white flex items-center justify-center shadow-md backdrop-blur-sm transition-all duration-200 cursor-pointer"
+                        >
+                          <ChevronLeft size={19} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={goNext}
+                          aria-label="Next project image"
+                          className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-[#9E1C22] text-[#171717] hover:text-white flex items-center justify-center shadow-md backdrop-blur-sm transition-all duration-200 cursor-pointer"
+                        >
+                          <ChevronRight size={19} />
+                        </button>
+                      </>
+                    )}
+
+                    {/* Bottom Image Counter & Hint */}
+                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 pointer-events-none">
+                      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-mono tracking-wider">
+                        {String(activeImageIndex + 1).padStart(2, "0")} /{" "}
+                        {String(allImages.length).padStart(2, "0")}
+                      </span>
+                      <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md text-white/90 text-[11px]">
+                        Click image to expand
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Clickable Thumbnail Strip (Shows ALL uploaded images) */}
+                {allImages.length > 1 && (
+                  <div className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:thin]">
+                    {allImages.map((imgUrl, idx) => {
+                      const isActive = idx === activeImageIndex;
+                      return (
+                        <button
+                          key={`${imgUrl}-${idx}`}
+                          type="button"
+                          onClick={() => setActiveImageIndex(idx)}
+                          aria-label={`View image ${idx + 1}`}
+                          className={`relative shrink-0 w-24 sm:w-28 aspect-[16/10] rounded-xl overflow-hidden border-2 transition-all duration-200 cursor-pointer ${
+                            isActive
+                              ? "border-[#9E1C22] shadow-[0_6px_18px_-6px_rgba(158,28,34,0.45)] scale-[1.02]"
+                              : "border-transparent opacity-65 hover:opacity-100 hover:border-[#D8D3C9]"
+                          }`}
+                        >
+                          <img
+                            src={imgUrl}
+                            alt={`${project.title} thumbnail ${idx + 1}`}
+                            loading="lazy"
+                            className="w-full h-full object-cover"
+                          />
+                          {idx === 0 && (
+                            <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/65 text-[9px] font-semibold uppercase tracking-wider text-white">
+                              Cover
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Full Project Gallery Grid (All Admin-Uploaded Photos) */}
+                {allImages.length > 1 && (
+                  <div className="pt-8 border-t border-[#E5E0D8]">
+                    <div className="flex items-end justify-between gap-4 mb-6">
+                      <div>
+                        <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-[#9E1C22] mb-1">
+                          Visual Archive
+                        </p>
+                        <h2
+                          className="text-2xl sm:text-3xl font-bold text-[#171717]"
+                          style={{
+                            fontFamily: "'Cormorant Garamond', Georgia, serif",
+                          }}
+                        >
+                          Project{" "}
+                          <span className="italic text-[#9E1C22]">
+                            Gallery.
+                          </span>
+                        </h2>
+                      </div>
+                      <span className="text-xs font-mono text-[#82796E]">
+                        {String(allImages.length).padStart(2, "0")} Photos
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-4">
+                      {allImages.map((imgUrl, idx) => {
+                        const spanClass = getGallerySpanClass(idx, allImages.length);
+                        const isWide = spanClass.includes("md:col-span-3") || spanClass.includes("md:col-span-6");
+                        return (
+                          <button
+                            key={`grid-${imgUrl}-${idx}`}
+                            type="button"
+                            onClick={() => {
+                              setActiveImageIndex(idx);
+                              setLightboxOpen(true);
+                            }}
+                            className={`group relative ${spanClass} ${
+                              isWide ? "h-56 sm:h-64 xl:h-72" : "h-48 sm:h-52 xl:h-56"
+                            } rounded-xl overflow-hidden bg-white border border-[#E5E0D8] p-1.5 shadow-sm hover:shadow-[0_18px_36px_-18px_rgba(28,25,23,0.22)] hover:-translate-y-1 transition-all duration-300 cursor-pointer text-left`}
+                          >
+                            <div className="relative w-full h-full rounded-lg overflow-hidden bg-[#1C1917]">
+                              <img
+                                src={imgUrl}
+                                alt={`${project.title} gallery view ${idx + 1}`}
+                                loading="lazy"
+                                className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-108"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-3">
+                                <span className="text-[11px] font-mono text-white tracking-wider">
+                                  {String(idx + 1).padStart(2, "0")} /{" "}
+                                  {String(allImages.length).padStart(2, "0")}
+                                </span>
+                                <span className="w-7 h-7 rounded-full bg-white/90 text-[#171717] flex items-center justify-center">
+                                  <Maximize2 size={12} />
+                                </span>
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* RIGHT: Sticky Architectural Project Dossier (glides smoothly alongside gallery on scroll) */}
+              <div className="lg:col-span-4">
+                <div className="lg:sticky lg:top-28">
+                  <Reveal variant="up" delay={90}>
+                    <div className="relative bg-white rounded-2xl border border-[#E5E0D8] p-6 sm:p-8 shadow-[0_20px_50px_-28px_rgba(28,25,23,0.16)] overflow-hidden">
+                    {/* Top Crimson Hairline */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#9E1C22] via-[#C4161C] to-[#9E1C22]/20"
+                    />
+
+                    <div className="flex items-center gap-2.5 mb-4">
+                      <span className="w-6 h-[2px] bg-[#9E1C22]" />
+                      <span className="text-[11px] font-mono tracking-[0.2em] uppercase text-[#82796E]">
+                        Project Overview
+                      </span>
+                    </div>
+
+                    <p className="text-[15px] text-[#44403C] leading-[1.78] whitespace-pre-line mb-7">
+                      {project.description}
+                    </p>
+
+                    {/* Structured Key Specs */}
+                    <div className="border-t border-[#ECE7DF] divide-y divide-[#ECE7DF] mb-7">
+                      {project.location && (
+                        <div className="py-4 flex items-start gap-3.5">
+                          <span className="w-9 h-9 rounded-lg bg-[#FAF6F2] border border-[#EDE7DF] flex items-center justify-center text-[#9E1C22] shrink-0">
+                            <MapPin size={16} />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-mono tracking-[0.16em] uppercase text-[#82796E]">
+                              Location
+                            </p>
+                            <p className="text-sm font-semibold text-[#171717] mt-0.5 leading-snug">
+                              {project.location}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
+                      {project.category && (
+                        <div className="py-4 flex items-start gap-3.5">
+                          <span className="w-9 h-9 rounded-lg bg-[#FAF6F2] border border-[#EDE7DF] flex items-center justify-center text-[#9E1C22] shrink-0">
+                            <Building2 size={16} />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-mono tracking-[0.16em] uppercase text-[#82796E]">
+                              Category
+                            </p>
+                            <p className="text-sm font-semibold text-[#171717] capitalize mt-0.5">
+                              {project.category}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
+                      {updatedLabel && (
+                        <div className="py-4 flex items-start gap-3.5">
+                          <span className="w-9 h-9 rounded-lg bg-[#FAF6F2] border border-[#EDE7DF] flex items-center justify-center text-[#9E1C22] shrink-0">
+                            <Calendar size={16} />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-mono tracking-[0.16em] uppercase text-[#82796E]">
+                              Last Updated
+                            </p>
+                            <p className="text-sm font-semibold text-[#171717] mt-0.5">
+                              {updatedLabel}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="py-4 flex items-start gap-3.5">
+                        <span className="w-9 h-9 rounded-lg bg-[#FAF6F2] border border-[#EDE7DF] flex items-center justify-center text-[#9E1C22] shrink-0">
+                          <Images size={16} />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-mono tracking-[0.16em] uppercase text-[#82796E]">
+                            Media Archive
+                          </p>
+                          <p className="text-sm font-semibold text-[#171717] mt-0.5">
+                            {allImages.length}{" "}
+                            {allImages.length === 1
+                              ? "Photograph"
+                              : "Photographs"}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Action Button */}
+                    <button
+                      type="button"
+                      onClick={() => setModalOpen(true)}
+                      className="w-full py-3.5 px-5 rounded-xl bg-[#9E1C22] hover:bg-[#82151A] text-white text-sm font-semibold tracking-wide flex items-center justify-center gap-2 shadow-[0_12px_24px_-8px_rgba(158,28,34,0.45)] transition-all duration-200 cursor-pointer group"
+                    >
+                      <span>Request Similar Project</span>
+                      <ArrowUpRight
+                        size={16}
+                        className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </button>
+                  </div>
+                </Reveal>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Similar Projects Section */}
+        {relatedProjects.length > 0 && (
+          <section className="relative z-10 py-14 sm:py-16 lg:py-20 border-t border-[#E5E0D8] bg-[#F2EFEA]">
+            <div className="container mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                  <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-[#9E1C22] mb-2">
+                    Explore More
+                  </p>
+                  <h2
+                    className="text-3xl sm:text-4xl font-bold text-[#171717]"
+                    style={{
+                      fontFamily: "'Cormorant Garamond', Georgia, serif",
+                    }}
+                  >
+                    Similar{" "}
+                    <span className="italic text-[#9E1C22]">Projects.</span>
+                  </h2>
+                </div>
+
+                <Link
+                  to="/projects"
+                  className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#171717] hover:text-[#9E1C22] border-b border-[#171717] hover:border-[#9E1C22] pb-1 transition-colors group w-fit"
+                >
+                  <span>View All Projects</span>
+                  <ArrowRight
+                    size={14}
+                    className="transition-transform group-hover:translate-x-1"
+                  />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {relatedProjects.map((item) => {
+                  const itemCover = getProjectCover(item);
+                  return (
+                    <Link
+                      key={getProjectId(item)}
+                      to={`/project/${item.slug}`}
+                      className="group bg-white rounded-2xl border border-[#E5E0D8] hover:border-[#9E1C22]/50 overflow-hidden shadow-[0_12px_30px_-22px_rgba(28,25,23,0.16)] hover:shadow-[0_22px_44px_-22px_rgba(28,25,23,0.24)] hover:-translate-y-1.5 transition-all duration-400 flex flex-col"
+                    >
+                      <div className="relative aspect-[16/10] overflow-hidden bg-[#1C1917]">
+                        {itemCover && (
+                          <img
+                            src={itemCover}
+                            alt={item.title}
+                            loading="lazy"
+                            className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-108"
+                          />
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+                        {item.category && (
+                          <span className="absolute bottom-3 left-3.5 px-2.5 py-1 rounded-full bg-white/92 backdrop-blur-sm text-[10px] font-semibold tracking-[0.14em] uppercase text-[#171717]">
+                            {item.category}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="p-5 flex flex-col flex-grow">
+                        <h3 className="text-lg font-bold text-[#171717] group-hover:text-[#9E1C22] leading-snug line-clamp-2 transition-colors">
+                          {item.title}
+                        </h3>
+                        {item.location && (
+                          <p className="flex items-center gap-1.5 text-xs text-[#78716C] mt-2">
+                            <MapPin size={12} className="text-[#9E1C22] shrink-0" />
+                            <span className="truncate">{item.location}</span>
+                          </p>
+                        )}
+                        <div className="mt-4 pt-3.5 border-t border-[#ECE7DF] flex items-center justify-between text-xs font-semibold tracking-[0.12em] uppercase text-[#171717] group-hover:text-[#9E1C22] transition-colors">
+                          <span>View Project</span>
+                          <ArrowUpRight
+                            size={14}
+                            className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          />
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* Fullscreen Lightbox Viewer */}
+      {lightboxOpen && activeImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Project Image Lightbox"
+          onClick={() => setLightboxOpen(false)}
+          className="fixed inset-0 z-[1200] bg-black/92 backdrop-blur-md flex flex-col items-center justify-between p-4 sm:p-6"
+        >
+          {/* Top Bar */}
+          <div
+            className="w-full max-w-6xl flex items-center justify-between text-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="text-xs font-mono tracking-widest text-white/75 bg-white/10 px-3 py-1 rounded-full shrink-0">
+                {String(activeImageIndex + 1).padStart(2, "0")} /{" "}
+                {String(allImages.length).padStart(2, "0")}
+              </span>
+              <span className="text-sm font-medium text-white/90 truncate hidden sm:inline">
+                {project.title}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(false)}
+              aria-label="Close lightbox"
+              className="w-10 h-10 rounded-full bg-white/12 hover:bg-[#9E1C22] text-white flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X size={20} />
+            </button>
+          </div>
+
+          {/* Center Image + Arrows */}
+          <div
+            className="relative flex-1 w-full max-w-6xl flex items-center justify-center my-4 min-h-0"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {allImages.length > 1 && (
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Previous image"
+                className="absolute left-0 sm:left-2 z-10 w-11 h-11 rounded-full bg-white/12 hover:bg-[#9E1C22] text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <ChevronLeft size={22} />
+              </button>
+            )}
+
+            <img
+              key={`lb-${activeImage}`}
+              src={activeImage}
+              alt={`${project.title} fullscreen view ${activeImageIndex + 1}`}
+              className="max-h-[72vh] max-w-full object-contain rounded-xl shadow-2xl"
+            />
+
+            {allImages.length > 1 && (
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Next image"
+                className="absolute right-0 sm:right-2 z-10 w-11 h-11 rounded-full bg-white/12 hover:bg-[#9E1C22] text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <ChevronRight size={22} />
+              </button>
+            )}
+          </div>
+
+          {/* Bottom Thumbnail Rail */}
+          {allImages.length > 1 && (
+            <div
+              className="flex items-center gap-2.5 max-w-full overflow-x-auto pb-1 [scrollbar-width:thin]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {allImages.map((imgUrl, idx) => (
+                <button
+                  key={`lb-thumb-${idx}`}
+                  type="button"
+                  onClick={() => setActiveImageIndex(idx)}
+                  className={`w-16 h-11 rounded-lg overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
+                    idx === activeImageIndex
+                      ? "border-[#E51B23] opacity-100 scale-105"
+                      : "border-transparent opacity-50 hover:opacity-85"
+                  }`}
+                >
+                  <img
+                    src={imgUrl}
+                    alt={`Thumbnail ${idx + 1}`}
+                    className="w-full h-full object-cover"
                   />
                 </button>
               ))}
             </div>
           )}
         </div>
-        
-        {/* Project Info - Takes 1/3 of the space on desktop */}
-        <div className="lg:col-span-1">
-          <div className="sticky top-24">
-            {/* Tabs */}
-            <div className="flex justify-center border-b border-gray-200 mb-4">
-              <button 
-                className={`px-4 py-2 text-2xl font-medium ${activeTab === 'overview' ? 'text-red-600 border-b-2 border-red-600' : 'text-gray-600 hover:text-gray-900'}`}
-                onClick={() => setActiveTab('overview')}
-              >
-                Overview
-              </button>
-              
-            </div>
-            
-            {/* Tab Content */}
-            <div className="space-y-6">
-              {activeTab === 'overview' && (
-                <>
-                  <p className="text-lg leading-relaxed">{project.description}</p>
-                   <div className="space-y-4">
-                  <div>
-                    <h3 className="font-semibold mb-1">Location</h3>
-                    <p>{project.location}</p>
-                  </div>
-                  <div>
-                    <h3 className="font-semibold mb-1">Category</h3>
-                    <p className="capitalize">{project.category}</p>
-                  </div>
-                </div>
-                  
-                </>
-              )}
-              
-              
-            </div>
-            
-            {/* Action Buttons */}
-            <div className="mt-8 flex flex-col space-y-3">
-              <button onClick={() => setModalOpen(true)} className="w-full px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors flex items-center justify-center">
-                Request Similar Project
-              </button>
-              {/* <button className="w-full px-4 py-3 border border-gray-300 hover:border-gray-400 text-gray-700 font-medium rounded-lg transition-colors flex items-center justify-center">
-                <Share2 className="w-4 h-4 mr-2" />
-                Share Project
-              </button> */}
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      {/* Related Projects Section */}
-      <div className="mt-12">
-        <div className="flex justify-between items-center mb-10">
-          <h2 className="text-2xl font-bold">Similar Projects</h2>
-          <Link to="/projects" className="flex items-center text-red-600 hover:text-red-800 font-medium group">
-            View all
-            <ArrowRight className="ml-1 w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
-        </div>
-        
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {relatedProjects.map((project) => (
-            <div key={project.id} className="group">
-              <Link to={`/project/${project.slug}`} className="block">
-                <div className="relative rounded-xl overflow-hidden mb-4">
-                  <img 
-                    src={project.image} 
-                    alt={project.title} 
-                    className="w-full h-60 object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-6">
-                    <span className="text-white font-medium">View Project</span>
-                  </div>
-                </div>
-                <span className="text-sm font-medium text-red-600 capitalize">{project.category}</span>
-                <h3 className="font-bold text-xl mt-2 group-hover:text-red-600 transition-colors">{project.title}</h3>
-              </Link>
-              <div className="flex items-center mt-3 text-gray-600 text-sm">
-                <MapPin className="w-4 h-4 mr-1" />
-                <span>{project.location}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+      )}
     </>
   );
 }

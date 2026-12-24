@@ -71,9 +71,18 @@ const formatNumber = (number) =>
 export default function VastuSection() {
   const sectionRef = useRef(null);
   const sliderRef = useRef(null);
+  const targetScrollRef = useRef(0);
+  const currentScrollRef = useRef(0);
+  const cursorActiveRef = useRef(false);
+  const rafRef = useRef(null);
+  const isDraggingRef = useRef(false);
+  const dragStartXRef = useRef(0);
+  const dragStartScrollRef = useRef(0);
+  const didDragRef = useRef(false);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [visibleCount, setVisibleCount] = useState(3);
+  const [isDragging, setIsDragging] = useState(false);
 
   const maxIndex = Math.max(
     0,
@@ -132,12 +141,103 @@ export default function VastuSection() {
     };
   }, []);
 
+  // ==================== SMOOTH CURSOR & DRAG HORIZONTAL SCROLL ====================
+
+  useEffect(() => {
+    const slider = sliderRef.current;
+    if (!slider) return;
+
+    const finePointer = window.matchMedia("(pointer: fine) and (hover: hover)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!finePointer.matches || reducedMotion.matches) return;
+
+    currentScrollRef.current = slider.scrollLeft;
+    targetScrollRef.current = slider.scrollLeft;
+
+    const tick = () => {
+      if (cursorActiveRef.current && !isDraggingRef.current) {
+        const diff = targetScrollRef.current - currentScrollRef.current;
+        if (Math.abs(diff) > 0.35) {
+          currentScrollRef.current += diff * 0.08;
+          slider.scrollLeft = currentScrollRef.current;
+        }
+      }
+      rafRef.current = requestAnimationFrame(tick);
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const handleSliderMouseMove = (e) => {
+    const slider = sliderRef.current;
+    if (!slider) return;
+
+    const maxScroll = slider.scrollWidth - slider.clientWidth;
+    if (maxScroll <= 0) return;
+
+    if (isDraggingRef.current) {
+      const dx = e.clientX - dragStartXRef.current;
+      if (Math.abs(dx) > 5) didDragRef.current = true;
+      const next = Math.max(0, Math.min(maxScroll, dragStartScrollRef.current - dx));
+      slider.scrollLeft = next;
+      currentScrollRef.current = next;
+      targetScrollRef.current = next;
+      return;
+    }
+
+    const rect = slider.getBoundingClientRect();
+    // Map cursor across middle 76% so both ends are effortless to reach
+    const raw = (e.clientX - rect.left) / rect.width;
+    const clamped = Math.max(0, Math.min(1, (raw - 0.12) / 0.76));
+
+    if (!cursorActiveRef.current) {
+      currentScrollRef.current = slider.scrollLeft;
+      cursorActiveRef.current = true;
+    }
+    targetScrollRef.current = clamped * maxScroll;
+  };
+
+  const handleSliderMouseLeave = () => {
+    cursorActiveRef.current = false;
+    if (isDraggingRef.current) {
+      isDraggingRef.current = false;
+      setIsDragging(false);
+    }
+  };
+
+  const handleSliderMouseDown = (e) => {
+    const slider = sliderRef.current;
+    if (!slider) return;
+    isDraggingRef.current = true;
+    didDragRef.current = false;
+    dragStartXRef.current = e.clientX;
+    dragStartScrollRef.current = slider.scrollLeft;
+    setIsDragging(true);
+  };
+
+  const handleSliderMouseUp = () => {
+    isDraggingRef.current = false;
+    setIsDragging(false);
+  };
+
+  const handleCardClick = (e) => {
+    if (didDragRef.current) {
+      e.preventDefault();
+      didDragRef.current = false;
+    }
+  };
+
   // ==================== CAROUSEL NAVIGATION ====================
 
   const goToSlide = (index) => {
     const slider = sliderRef.current;
 
     if (!slider) return;
+
+    cursorActiveRef.current = false;
 
     const nextIndex = Math.max(
       0,
@@ -149,12 +249,16 @@ export default function VastuSection() {
 
     if (!firstCard || !targetCard) return;
 
+    const nextLeft = targetCard.offsetLeft - firstCard.offsetLeft;
+    currentScrollRef.current = nextLeft;
+    targetScrollRef.current = nextLeft;
+
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
     slider.scrollTo({
-      left: targetCard.offsetLeft - firstCard.offsetLeft,
+      left: nextLeft,
       behavior: reducedMotion ? "auto" : "smooth",
     });
   };
@@ -459,14 +563,20 @@ export default function VastuSection() {
         <div
           ref={sliderRef}
           onScroll={handleScroll}
+          onMouseMove={handleSliderMouseMove}
+          onMouseLeave={handleSliderMouseLeave}
+          onMouseDown={handleSliderMouseDown}
+          onMouseUp={handleSliderMouseUp}
           aria-label="Architectural services gallery"
-          className="
+          className={`
             relative flex items-start gap-6
             pb-2 lg:pb-11
-            overflow-x-auto snap-x snap-mandatory
+            overflow-x-auto snap-x snap-mandatory lg:snap-none
+            select-none
             [scrollbar-width:none]
             [&::-webkit-scrollbar]:hidden
-          "
+            ${isDragging ? "cursor-grabbing" : "lg:cursor-grab"}
+          `}
         >
           {SERVICES.map((service, index) => {
             const isCenterCard =
@@ -493,6 +603,8 @@ export default function VastuSection() {
               >
               <Link
                 to={service.path}
+                onClick={handleCardClick}
+                draggable={false}
                 className="group block"
               >
 

@@ -1,205 +1,185 @@
 import React from "react";
-import { ArrowUpRight, Building2, Handshake } from "lucide-react";
+import { ArrowUpRight, Layers, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import Reveal from "./Reveal";
 import directorImg from "../assets/about/rajneesh.jpg";
 import projectBg from "../assets/project/iti-college.png";
 
-const GRID_STYLE = {
-  backgroundImage: `
-    linear-gradient(to right, #D8D4CD35 1px, transparent 1px),
-    linear-gradient(to bottom, #D8D4CD35 1px, transparent 1px)
-  `,
-  backgroundSize: "30px 30px",
-};
-
 export default function DirectorSection() {
   return (
     <section
       aria-label="Director's Message"
-      className="relative bg-[#F8F7F4] text-[#171717] py-12 md:py-16 lg:py-20 border-t border-[#D8D4CD]/80 overflow-hidden"
+      className="relative bg-[#F9F7F3] text-[#171717] py-16 md:py-20 lg:py-24 border-t border-[#E5E0D8] overflow-hidden"
       style={{ fontFamily: "'Manrope', sans-serif" }}
     >
-      {/* Real Architectural Project Photo — Crisp & Clearly Visible */}
+      {/* Subtle Architectural Building Accent Anchored on the Far Left Edge */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none hidden lg:block absolute left-0 bottom-0 top-10 w-[26%] overflow-hidden"
       >
         <img
           src={projectBg}
           alt=""
-          className="w-full h-full object-cover object-[center_45%] opacity-[0.62] grayscale-[0.2] contrast-[1.08]"
+          className="w-full h-full object-cover object-left grayscale contrast-[1.06] opacity-[0.28]"
         />
-        {/* Light Balanced Ivory Wash — crisp building visibility + clean text contrast */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#F8F7F4]/60 via-[#F8F7F4]/18 to-[#F8F7F4]/62" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#F8F7F4]/35 via-transparent to-[#F8F7F4]/50" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#F9F7F3]/15 via-[#F9F7F3]/60 to-[#F9F7F3]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#F9F7F3] via-transparent to-[#F9F7F3]/90" />
       </div>
 
-      {/* Subtle Light Architectural Grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-30"
-        style={GRID_STYLE}
-      />
-
       <div className="relative z-10 container mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
-        {/* Top Centered Eyebrow & Title */}
-        <div className="text-center mb-12 lg:mb-14">
-          <Reveal variant="fade" duration={600}>
-            <div className="inline-flex items-center gap-3 mb-3">
-              <span
-                className="w-8 sm:w-10 h-[1.5px] bg-[#9E2A2B]"
-                aria-hidden="true"
-              />
-              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-[#44403C]">
-                A Note From Our Founder
-              </span>
-              <span
-                className="w-8 sm:w-10 h-[1.5px] bg-[#9E2A2B]"
-                aria-hidden="true"
-              />
-            </div>
-          </Reveal>
-
-          <Reveal variant="up" delay={60}>
-            <h2
-              className="text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.02em] text-[#171717] leading-[1.08]"
-              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-            >
-              Director&apos;s{" "}
-              <span className="italic font-bold text-[#9E1C22]">Message.</span>
-            </h2>
-          </Reveal>
-        </div>
-
-        {/* Centered 3-Column Founder Story */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          {/* Left Column: 26+ Years Stat */}
-          <div className="lg:col-span-3 flex lg:justify-end justify-center order-2 lg:order-1">
-            <Reveal variant="left" delay={120}>
-              <div className="text-center lg:text-left">
-                <div className="text-5xl sm:text-6xl font-extrabold tracking-tight text-[#8B1A1F] leading-none">
-                  26+
-                </div>
-                <p className="mt-2.5 text-xs sm:text-[13px] font-semibold tracking-[0.16em] uppercase text-[#292524] leading-snug">
-                  Years Of
-                  <br />
-                  Experience
-                </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 xl:gap-14 items-stretch">
+          {/* LEFT: Signature Architectural Frame + Portrait + 26+ Stat */}
+          <div className="lg:col-span-6 flex items-stretch">
+            <Reveal variant="left" duration={800} className="w-full flex">
+              <div className="relative w-full mx-auto max-w-[540px] flex flex-col justify-center pt-5 pb-7 sm:pl-6">
+                {/* Outer Architectural Thick Crimson Top-Left L-Bracket */}
                 <span
                   aria-hidden="true"
-                  className="inline-block w-11 h-[3px] bg-[#9E1C22] mt-4"
+                  className="pointer-events-none hidden sm:block absolute top-0 left-0 w-24 h-24 border-t-[4px] border-l-[4px] border-[#9E1C22]"
                 />
+                {/* Vertical Right-Side Crimson Hairline Accent */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none hidden sm:block absolute right-0 top-[30%] bottom-10 w-[2px] bg-[#9E1C22]"
+                />
+
+                {/* White Inner Frame Containing Portrait + 26+ (stretches equally) */}
+                <div className="relative flex-1 flex bg-white p-3 sm:p-4 shadow-[0_22px_55px_-28px_rgba(28,25,23,0.22)] border border-[#E7E2D9]">
+                  <div className="grid grid-cols-12 gap-3 sm:gap-4 items-stretch w-full">
+                    {/* Portrait */}
+                    <Link
+                      to="/about-ar-rajnish-agarwal"
+                      className="group col-span-8 relative min-h-[300px] sm:min-h-[360px] lg:min-h-full overflow-hidden bg-[#EAE5DC] block"
+                    >
+                      <img
+                        src={directorImg}
+                        alt="Ar. Rajnish Agarwal - Founder & Principal Architect"
+                        className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
+                      />
+                    </Link>
+
+                    {/* 26+ Years Experience Side Slot */}
+                    <div className="col-span-4 flex flex-col justify-start pt-3 sm:pt-5 pl-1 sm:pl-2">
+                      <span className="text-3xl sm:text-[2.65rem] font-extrabold tracking-tight text-[#8B1A1F] leading-none">
+                        26+
+                      </span>
+                      <p className="mt-2 text-[10px] sm:text-xs font-semibold tracking-[0.14em] uppercase text-[#292524] leading-snug">
+                        Years
+                        <br />
+                        Experience
+                      </p>
+                      <span
+                        aria-hidden="true"
+                        className="block w-8 h-[2px] bg-[#9E1C22] mt-4"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Overlapping Angled Crimson Nameplate Ribbon */}
+                <Link
+                  to="/about-ar-rajnish-agarwal"
+                  className="group absolute bottom-0 left-4 sm:left-10 z-20 inline-flex flex-col bg-[#9E1C22] hover:bg-[#82151A] text-white px-7 sm:px-9 py-3 sm:py-3.5 shadow-[0_14px_30px_-10px_rgba(158,28,34,0.6)] transition-all duration-300 hover:-translate-y-0.5"
+                  style={{
+                    clipPath: "polygon(16px 0, 100% 0, 100% 100%, 0 100%)",
+                  }}
+                >
+                  <span className="text-sm sm:text-base font-bold tracking-[0.06em] uppercase leading-tight pl-2">
+                    AR. RAJNISH AGARWAL
+                  </span>
+                  <span className="text-[9.5px] sm:text-[10.5px] font-medium tracking-[0.16em] uppercase text-white/85 mt-1 pl-2">
+                    Founder &amp; Principal Architect
+                  </span>
+                </Link>
               </div>
             </Reveal>
           </div>
 
-          {/* Center Column: Arch Portrait + Overlapping Crimson Name Banner */}
-          <div className="lg:col-span-5 flex flex-col items-center order-1 lg:order-2">
-            <Reveal variant="scale" delay={80} duration={800}>
-              <Link
-                to="/about-ar-rajnish-agarwal"
-                className="group relative flex flex-col items-center"
-              >
-                {/* Warm Sand Circular Halo behind Portrait */}
-                <div className="relative w-[240px] h-[240px] sm:w-[290px] sm:h-[290px] flex items-center justify-center">
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-full bg-[#ECE5DA] border border-[#D8D0C3] transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-
-                  {/* Clean Portrait Cut/Frame */}
-                  <div className="relative w-[212px] h-[212px] sm:w-[258px] sm:h-[258px] rounded-full overflow-hidden border-[5px] border-[#F8F7F4] shadow-[0_18px_40px_-18px_rgba(28,25,23,0.28)]">
-                    <img
-                      src={directorImg}
-                      alt="Ar. Rajnish Agarwal - Founder & Principal Architect"
-                      className="w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
-                    />
-                  </div>
-                </div>
-
-                {/* Overlapping Crimson Identity Ribbon */}
-                <div className="relative z-10 -mt-9 bg-[#9E1C22] group-hover:bg-[#82151A] text-white px-7 sm:px-9 py-3 text-center shadow-[0_14px_30px_-10px_rgba(158,28,34,0.55)] transition-all duration-300 group-hover:-translate-y-0.5 min-w-[260px] sm:min-w-[300px]">
-                  <h3 className="text-sm sm:text-base font-bold tracking-[0.06em] uppercase leading-tight">
-                    AR. RAJNISH AGARWAL
-                  </h3>
-                  <p className="text-[10px] sm:text-[10.5px] font-medium tracking-[0.16em] uppercase text-white/85 mt-1">
-                    Founder &amp; Principal Architect
-                  </p>
-                </div>
-              </Link>
+          {/* RIGHT: Editorial Title + Quote + Two Pillars */}
+          <div className="lg:col-span-6 lg:border-l lg:border-[#D8D3C9] lg:pl-12 xl:pl-14 flex flex-col justify-between py-2">
+            <Reveal variant="up" delay={60}>
+              <h2 className="leading-[0.98] mb-7">
+                <span className="block text-3xl sm:text-4xl lg:text-[2.75rem] font-normal tracking-[0.06em] uppercase text-[#171717]">
+                  Director&apos;s
+                </span>
+                <span
+                  className="block text-5xl sm:text-6xl lg:text-[4rem] italic font-bold text-[#9E1C22] mt-1"
+                  style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                >
+                  Message.
+                </span>
+              </h2>
             </Reveal>
-          </div>
 
-          {/* Right Column: Quote */}
-          <div className="lg:col-span-4 order-3">
-            <Reveal variant="right" delay={160}>
-              <div className="text-center lg:text-left max-w-md mx-auto lg:mx-0">
+            {/* Quote Block */}
+            <Reveal variant="up" delay={140}>
+              <div className="mb-10">
                 <svg
                   aria-hidden="true"
-                  className="w-8 h-8 text-[#9E1C22] mb-3 mx-auto lg:mx-0"
+                  className="w-7 h-7 text-[#9E1C22] mb-2.5"
                   fill="currentColor"
                   viewBox="0 0 32 32"
                 >
                   <path d="M9.352 4C4.456 7.456 1 13.12 1 19.36c0 5.088 3.072 8.064 6.624 8.064 3.36 0 5.856-2.688 5.856-5.856 0-3.168-2.208-5.472-5.088-5.472-.576 0-1.344.096-1.536.192.48-3.264 3.552-7.104 6.624-9.024L9.352 4zm16.512 0c-4.8 3.456-8.256 9.12-8.256 15.36 0 5.088 3.072 8.064 6.624 8.064 3.264 0 5.856-2.688 5.856-5.856 0-3.168-2.304-5.472-5.184-5.472-.576 0-1.248.096-1.44.192.48-3.264 3.456-7.104 6.528-9.024L25.864 4z" />
                 </svg>
 
-                <blockquote className="text-[15.5px] sm:text-[17px] text-[#1C1917] font-medium leading-[1.7] bg-[#F8F7F4]/65 backdrop-blur-[2px] p-4 sm:p-5 rounded-xl border border-[#D8D4CD]/60">
+                <blockquote className="pl-5 border-l-[1.5px] border-[#9E1C22]/55 text-[15.5px] sm:text-[17px] text-[#292524] leading-[1.72] max-w-lg">
                   Architecture is not just about creating buildings; it&apos;s
                   about crafting experiences that transform lives and
                   communities. Our mission has always been to blend innovation
                   with functionality, creating spaces that inspire and endure.
                 </blockquote>
-
-                <Link
-                  to="/about-ar-rajnish-agarwal"
-                  className="inline-flex items-center gap-1.5 mt-5 text-xs font-semibold tracking-[0.14em] uppercase text-[#9E1C22] hover:text-[#171717] transition-colors group"
-                >
-                  <span>Read Full Profile</span>
-                  <ArrowUpRight
-                    size={14}
-                    className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  />
-                </Link>
               </div>
+            </Reveal>
+
+            {/* Two Minimal Pillars */}
+            <Reveal variant="up" delay={200}>
+              <div className="pt-7 border-t border-[#DFD9CF] grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-0">
+                <div className="sm:pr-7 sm:border-r border-[#D8D3C9] group">
+                  <Layers
+                    size={26}
+                    strokeWidth={1.65}
+                    className="text-[#9E1C22] mb-3 transition-transform duration-300 group-hover:-translate-y-0.5"
+                  />
+                  <h3 className="text-base sm:text-lg font-bold text-[#171717] mb-1">
+                    Our Approach
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#62605B] leading-relaxed">
+                    Thoughtful, context-driven design for lasting impact.
+                  </p>
+                </div>
+
+                <div className="sm:pl-7 group">
+                  <ShieldCheck
+                    size={26}
+                    strokeWidth={1.65}
+                    className="text-[#9E1C22] mb-3 transition-transform duration-300 group-hover:-translate-y-0.5"
+                  />
+                  <h3 className="text-base sm:text-lg font-bold text-[#171717] mb-1">
+                    Our Promise
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#62605B] leading-relaxed">
+                    Quality, transparency and long-term commitment.
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+
+            {/* Subtle Profile Link */}
+            <Reveal variant="fade" delay={260}>
+              <Link
+                to="/about-ar-rajnish-agarwal"
+                className="inline-flex items-center gap-1.5 mt-8 text-xs font-semibold tracking-[0.14em] uppercase text-[#9E1C22] hover:text-[#171717] transition-colors group"
+              >
+                <span>Read Full Profile</span>
+                <ArrowUpRight
+                  size={14}
+                  className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </Link>
             </Reveal>
           </div>
         </div>
-
-        {/* Bottom 2-Column Pillars Divider Row */}
-        <Reveal variant="up" delay={200}>
-          <div className="mt-12 lg:mt-16 pt-8 border-t border-[#D8D4CD] grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-0">
-            {/* Left: Our Approach */}
-            <div className="flex items-center justify-center md:justify-start md:pr-10 md:border-r border-[#D8D4CD] gap-4 group">
-              <span className="w-12 h-12 rounded-xl border border-[#9E1C22]/25 bg-white group-hover:bg-[#9E1C22] text-[#9E1C22] group-hover:text-white flex items-center justify-center shrink-0 shadow-sm transition-colors duration-300">
-                <Building2 size={24} strokeWidth={1.6} />
-              </span>
-              <div>
-                <h4 className="text-base sm:text-lg font-bold text-[#171717] leading-snug">
-                  Our Approach
-                </h4>
-                <p className="text-xs sm:text-sm text-[#62605B] mt-0.5">
-                  Build with insight, design with purpose.
-                </p>
-              </div>
-            </div>
-
-            {/* Right: Our Promise */}
-            <div className="flex items-center justify-center md:justify-start md:pl-12 gap-4 group">
-              <span className="w-12 h-12 rounded-xl border border-[#9E1C22]/25 bg-white group-hover:bg-[#9E1C22] text-[#9E1C22] group-hover:text-white flex items-center justify-center shrink-0 shadow-sm transition-colors duration-300">
-                <Handshake size={24} strokeWidth={1.6} />
-              </span>
-              <div>
-                <h4 className="text-base sm:text-lg font-bold text-[#171717] leading-snug">
-                  Our Promise
-                </h4>
-                <p className="text-xs sm:text-sm text-[#62605B] mt-0.5">
-                  Delivering timeless, meaningful spaces.
-                </p>
-              </div>
-            </div>
-          </div>
-        </Reveal>
       </div>
     </section>
   );

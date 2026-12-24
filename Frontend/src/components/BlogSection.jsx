@@ -1,27 +1,10 @@
-import React, { useEffect, useMemo } from "react";
-import { Clock, ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { Calendar, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchBlogData } from "../redux/dataSlice";
 import localBlogData from "../Data/BlogData";
 import Reveal from "./Reveal";
-
-const GRID_STYLE = {
-  backgroundImage: `
-    linear-gradient(to right, #D8D4CD35 1px, transparent 1px),
-    linear-gradient(to bottom, #D8D4CD35 1px, transparent 1px)
-  `,
-  backgroundSize: "30px 30px",
-};
-
-function stripHtml(text = "") {
-  if (!text) return "";
-  if (typeof window === "undefined") {
-    return String(text).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-  }
-  const parsed = new DOMParser().parseFromString(String(text), "text/html");
-  return (parsed.body.textContent || "").replace(/\s+/g, " ").trim();
-}
 
 function formatDate(rawDate) {
   if (!rawDate) return "";
@@ -37,6 +20,18 @@ function formatDate(rawDate) {
 export default function BlogSection() {
   const dispatch = useDispatch();
   const { blogData } = useSelector((state) => state.data);
+
+  const trackRef = useRef(null);
+  const isDraggingRef = useRef(false);
+  const didDragRef = useRef(false);
+  const startXRef = useRef(0);
+  const scrollStartRef = useRef(0);
+  const directionRef = useRef(1);
+
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(true);
+  const [activeDot, setActiveDot] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     if (!Array.isArray(blogData) || blogData.length === 0) {
@@ -54,172 +49,301 @@ export default function BlogSection() {
       category: post.category || "Architecture",
       image: post.imageUrl || post.image || "",
       dateLabel: formatDate(post.updatedAt || post.createdAt || post.date),
-      readTime: post.readTime || "",
-      excerpt: stripHtml(post.description),
+      readTime: post.readTime || "6 min read",
     }));
   }, [blogData]);
+
+  const updateScrollState = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    setCanPrev(el.scrollLeft > 8);
+    setCanNext(el.scrollLeft < maxScroll - 8);
+    if (maxScroll > 0) {
+      const progress = el.scrollLeft / maxScroll;
+      setActiveDot(Math.min(2, Math.round(progress * 2)));
+    } else {
+      setActiveDot(0);
+    }
+  }, []);
+
+  useEffect(() => {
+    updateScrollState();
+    window.addEventListener("resize", updateScrollState);
+    return () => window.removeEventListener("resize", updateScrollState);
+  }, [updateScrollState, posts.length]);
+
+  // Smooth ping-pong auto-slide (right -> left -> right), pauses on hover/drag
+  useEffect(() => {
+    if (isPaused || posts.length <= 1) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const interval = setInterval(() => {
+      const el = trackRef.current;
+      if (!el || isDraggingRef.current) return;
+
+      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+      if (maxScroll <= 10) return;
+
+      if (directionRef.current === 1 && el.scrollLeft >= maxScroll - 8) {
+        directionRef.current = -1;
+      } else if (directionRef.current === -1 && el.scrollLeft <= 8) {
+        directionRef.current = 1;
+      }
+
+      const card = el.querySelector("[data-article-slide]");
+      const step = card ? card.getBoundingClientRect().width + 28 : 380;
+      const target = Math.max(
+        0,
+        Math.min(maxScroll, el.scrollLeft + directionRef.current * step)
+      );
+
+      el.scrollTo({ left: target, behavior: "smooth" });
+    }, 3400);
+
+    return () => clearInterval(interval);
+  }, [isPaused, posts.length]);
+
+  const scrollByCard = (direction) => {
+    const el = trackRef.current;
+    if (!el) return;
+    directionRef.current = direction;
+    const card = el.querySelector("[data-article-slide]");
+    const step = card ? card.getBoundingClientRect().width + 28 : 380;
+    el.scrollBy({ left: direction * step, behavior: "smooth" });
+  };
+
+  const scrollToDot = (dotIdx) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    el.scrollTo({ left: (dotIdx / 2) * maxScroll, behavior: "smooth" });
+  };
+
+  const handlePointerDown = (e) => {
+    if (e.button !== 0 || !trackRef.current) return;
+    isDraggingRef.current = true;
+    didDragRef.current = false;
+    startXRef.current = e.clientX;
+    scrollStartRef.current = trackRef.current.scrollLeft;
+  };
+
+  const handlePointerMove = (e) => {
+    if (!isDraggingRef.current || !trackRef.current) return;
+    const dx = e.clientX - startXRef.current;
+    if (Math.abs(dx) > 6) {
+      didDragRef.current = true;
+    }
+    trackRef.current.scrollLeft = scrollStartRef.current - dx;
+  };
+
+  const handlePointerUp = () => {
+    isDraggingRef.current = false;
+  };
+
+  const handleLinkClick = (e) => {
+    if (didDragRef.current) {
+      e.preventDefault();
+      didDragRef.current = false;
+    }
+  };
 
   return (
     <section
       aria-label="Recent Articles"
-      className="relative bg-[#F2EFEA] text-[#171717] py-16 md:py-20 lg:py-24 border-t border-[#D8D4CD]/80 overflow-hidden"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => {
+        setIsPaused(false);
+        isDraggingRef.current = false;
+      }}
+      onFocusCapture={() => setIsPaused(true)}
+      onBlurCapture={() => setIsPaused(false)}
+      className="relative bg-[#F9F7F3] text-[#171717] py-16 md:py-20 lg:py-24 border-t border-[#E5E0D8] overflow-hidden"
       style={{ fontFamily: "'Manrope', sans-serif" }}
     >
-      {/* Subtle Light Architectural Blueprint Grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={GRID_STYLE}
-      />
+      <div className="relative z-10 w-full max-w-[1480px] mx-auto pl-5 sm:pl-8 lg:pl-12 xl:pl-14 pr-0">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+          {/* LEFT: Editorial Intro & Circular Arrows */}
+          <div className="lg:col-span-3 pr-5 sm:pr-8 lg:pr-4 flex flex-col justify-center">
+            <Reveal variant="up" delay={40}>
+              <p className="text-[11px] sm:text-xs font-extrabold tracking-[0.2em] uppercase mb-3">
+                <span className="text-[#C4161C]">OUR</span>{" "}
+                <span className="text-[#171717]">INSIGHTS</span>
+              </p>
 
-      <div className="relative z-10 container mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10 xl:px-12">
-        {/* Top Editorial Index Bar */}
-        <Reveal variant="fade" duration={600}>
-          <div className="flex items-center justify-between border-b border-[#D8D4CD] pb-3.5 mb-8 lg:mb-10">
-            <div className="flex items-center gap-3">
-              <span
-                className="inline-block w-8 h-[2px] bg-[#B6242B]"
-                aria-hidden="true"
-              />
-              <span className="text-[#82796E] text-xs font-medium tracking-[0.2em] uppercase">
-                Journal &amp; Insights
-              </span>
-            </div>
-            <span className="text-[10px] sm:text-xs font-mono tracking-[0.16em] text-[#82796E]">
-              08 / RECENT ARTICLES
-            </span>
-          </div>
-        </Reveal>
-
-        {/* Header Row */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 lg:mb-12">
-          <Reveal variant="up" delay={60}>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.02em] text-[#171717] leading-[1.08]">
-              Recent{" "}
-              <span
-                className="italic text-[#B6242B]"
+              <h2
+                className="text-4xl sm:text-5xl xl:text-[3.4rem] font-bold tracking-[-0.02em] leading-[0.98]"
                 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
               >
-                Articles.
-              </span>
-            </h2>
-            <p className="text-[#62605B] text-sm sm:text-base mt-3 max-w-xl leading-relaxed">
-              Discover expert thoughts, spatial design guides, and project
-              highlights from our architectural journal.
-            </p>
-          </Reveal>
+                <span className="block text-[#171717]">Recent</span>
+                <span className="block text-[#C4161C]">Articles.</span>
+              </h2>
 
-          <Reveal variant="up" delay={120}>
-            <Link
-              to="/blog"
-              className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-semibold tracking-[0.12em] uppercase text-[#171717] hover:text-[#B6242B] border-b border-[#171717] hover:border-[#B6242B] pb-1.5 transition-colors group shrink-0"
-            >
-              <span>View All Articles</span>
-              <ArrowRight
-                size={15}
-                className="transition-transform duration-200 group-hover:translate-x-1"
-              />
-            </Link>
-          </Reveal>
-        </div>
+              <p className="text-sm text-[#57534E] leading-relaxed mt-4 max-w-[235px]">
+                Explore the latest articles, ideas and architecture insights
+                from our studio.
+              </p>
 
-        {/* Clean Light 3-Column Editorial Article Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {posts.map((post, idx) => (
-            <Reveal
-              key={post.id}
-              variant="up"
-              delay={Math.min((idx % 3) * 90, 240)}
-              duration={700}
-              className="h-full"
-            >
+              {/* Circular Prev / Next Controls */}
+              <div className="flex items-center gap-3.5 mt-7">
+                <button
+                  type="button"
+                  onClick={() => scrollByCard(-1)}
+                  disabled={!canPrev}
+                  aria-label="Previous articles"
+                  className={`w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 ${
+                    canPrev
+                      ? "bg-[#E9E5DD] text-[#171717] hover:bg-[#171717] hover:text-white cursor-pointer shadow-sm"
+                      : "bg-[#EFECE6] text-[#B8B2A8] cursor-not-allowed"
+                  }`}
+                >
+                  <ArrowLeft size={17} strokeWidth={1.9} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => scrollByCard(1)}
+                  disabled={!canNext}
+                  aria-label="Next articles"
+                  className={`w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 ${
+                    canNext
+                      ? "bg-[#C4161C] text-white hover:bg-[#9E1C22] cursor-pointer shadow-[0_10px_22px_-6px_rgba(196,22,28,0.5)]"
+                      : "bg-[#EFECE6] text-[#B8B2A8] cursor-not-allowed"
+                  }`}
+                >
+                  <ArrowRight size={17} strokeWidth={1.9} />
+                </button>
+              </div>
+
+              {/* Subtle View All Link */}
               <Link
-                to={`/blog-detail/${post.slug}`}
-                className="group relative h-full flex flex-col rounded-xl bg-white border border-[#D8D4CD]/80 hover:border-[#B6242B]/50 shadow-[0_8px_28px_rgba(28,25,23,0.05)] hover:shadow-[0_18px_42px_rgba(28,25,23,0.12)] hover:-translate-y-1.5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden"
+                to="/blog"
+                className="inline-flex items-center gap-1.5 mt-6 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#78716C] hover:text-[#C4161C] transition-colors group w-fit"
               >
-                {/* Image Frame */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#1C1917]">
-                  <img
-                    src={post.image}
-                    alt={post.title}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-
-                  {/* Corner Blueprint L-Ticks */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-3.5 left-3.5 w-4 h-4 border-t-[1.5px] border-l-[1.5px] border-white/70 group-hover:border-[#E51B23] group-hover:w-5 group-hover:h-5 transition-all duration-300"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-3.5 right-3.5 w-4 h-4 border-t-[1.5px] border-r-[1.5px] border-white/70 group-hover:border-[#E51B23] group-hover:w-5 group-hover:h-5 transition-all duration-300"
-                  />
-
-                  {/* Category Badge */}
-                  <span className="absolute bottom-3.5 left-4 inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.15em] uppercase text-[#171717] bg-white/92 backdrop-blur-md px-3 py-1 rounded-full shadow-sm">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#B6242B]" />
-                    {post.category}
-                  </span>
-
-                  {/* Top-Right Hover Arrow */}
-                  <span className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 text-[#171717] group-hover:bg-[#B6242B] group-hover:text-white flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 shadow-sm">
-                    <ArrowUpRight size={16} />
-                  </span>
-                </div>
-
-                {/* Article Content */}
-                <div className="relative z-10 flex flex-col flex-grow p-6">
-                  {/* Meta Row */}
-                  <div className="flex items-center justify-between gap-3 text-xs text-[#82796E] mb-3">
-                    {post.dateLabel && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <Clock size={12} className="text-[#B6242B]" />
-                        {post.dateLabel}
-                      </span>
-                    )}
-                    {post.readTime && (
-                      <span className="inline-flex items-center gap-1">
-                        <BookOpen size={12} />
-                        {post.readTime}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Title */}
-                  <h3 className="text-lg xl:text-[1.15rem] font-bold text-[#171717] group-hover:text-[#B6242B] leading-snug tracking-tight line-clamp-2 mb-2.5 transition-colors duration-300">
-                    {post.title}
-                  </h3>
-
-                  {/* Excerpt */}
-                  <p className="text-sm text-[#62605B] leading-relaxed line-clamp-3 mb-5 flex-grow">
-                    {post.excerpt}
-                  </p>
-
-                  {/* Footer Action */}
-                  <div className="pt-4 border-t border-[#E7E3DC] flex items-center justify-between">
-                    <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.12em] uppercase text-[#171717] group-hover:text-[#B6242B] transition-colors">
-                      <span>Read Article</span>
-                      <ArrowRight
-                        size={14}
-                        className="transition-transform duration-200 group-hover:translate-x-1"
-                      />
-                    </span>
-                    <span className="text-[11px] font-mono text-[#A8A29E]">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Bottom Sliding Crimson Hairline */}
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-0 left-0 h-[3px] w-0 bg-[#B6242B] group-hover:w-full transition-all duration-500"
+                <span>View All Articles</span>
+                <ArrowUpRight
+                  size={13}
+                  className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 />
               </Link>
             </Reveal>
-          ))}
+          </div>
+
+          {/* RIGHT: Slanted Parallelogram Horizontal Article Carousel */}
+          <div className="lg:col-span-9 relative min-w-0">
+            <div
+              ref={trackRef}
+              onScroll={updateScrollState}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerLeave={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              className="flex gap-7 overflow-x-auto py-5 pl-6 sm:pl-9 pr-16 sm:pr-28 snap-x snap-mandatory lg:snap-none cursor-grab active:cursor-grabbing select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {posts.map((post, idx) => (
+                <div
+                  key={post.id}
+                  data-article-slide
+                  className="shrink-0 w-[290px] sm:w-[330px] xl:w-[360px] snap-start group"
+                >
+                  <Link
+                    to={`/blog-detail/${post.slug}`}
+                    onClick={handleLinkClick}
+                    draggable={false}
+                    className="relative block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5"
+                  >
+                    {/* Subtle Left Offset Slanted Depth Plate */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -left-2.5 top-3.5 bottom-1 right-2.5 rounded-[22px] bg-[#E3DFD7] transition-all duration-500 group-hover:-left-3 group-hover:bg-[#9E1C22]/18"
+                      style={{ transform: "skewX(-12deg)" }}
+                    />
+
+                    {/* Main Skewed Parallelogram Card Shell */}
+                    <div
+                      className="relative rounded-[22px] overflow-hidden bg-white shadow-[0_18px_40px_-20px_rgba(28,25,23,0.18)] group-hover:shadow-[0_26px_48px_-18px_rgba(28,25,23,0.26)] transition-shadow duration-500"
+                      style={{ transform: "skewX(-12deg)" }}
+                    >
+                      {/* Top Architectural Image Area (Counter-Skewed so photo stays straight) */}
+                      <div className="relative h-[205px] sm:h-[225px] xl:h-[238px] w-full overflow-hidden bg-[#1C1917]">
+                        <div
+                          className="absolute inset-0"
+                          style={{ transform: "skewX(12deg)" }}
+                        >
+                          <img
+                            src={post.image}
+                            alt={post.title}
+                            loading={idx < 3 ? "eager" : "lazy"}
+                            draggable={false}
+                            className="w-full h-full object-cover scale-[1.26] group-hover:scale-[1.34] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                          />
+                        </div>
+                        {/* Soft dark-crimson hover wash */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent group-hover:from-[#9E1C22]/35 transition-colors duration-500" />
+                      </div>
+
+                      {/* Overlapping White Caption Panel (Slanted edges, upright inner text) */}
+                      <div className="relative z-10 -mt-9 bg-white rounded-tl-[20px] pt-5 pb-5 pl-6 pr-6 sm:pl-7 sm:pr-7 min-h-[126px] flex flex-col justify-between">
+                        {/* Counter-skewed upright content */}
+                        <div style={{ transform: "skewX(12deg)" }} className="pl-1 pr-2">
+                          {/* Meta Row */}
+                          <div className="flex items-center gap-2 text-[11px] sm:text-xs text-[#6B665F] mb-2">
+                            <Calendar
+                              size={12}
+                              className="text-[#82796E] shrink-0"
+                            />
+                            <span className="truncate">{post.dateLabel}</span>
+                            <span className="text-[#C8C2B8]">·</span>
+                            <span className="whitespace-nowrap">
+                              {post.readTime}
+                            </span>
+                          </div>
+
+                          {/* Article Title */}
+                          <h3 className="text-[15.5px] sm:text-[17px] font-bold text-[#171717] group-hover:text-[#C4161C] leading-[1.3] tracking-[-0.015em] line-clamp-2 transition-colors duration-300">
+                            {post.title}
+                          </h3>
+
+                          {/* Signature Short Crimson Accent Bar */}
+                          <span
+                            aria-hidden="true"
+                            className="block w-10 h-[3px] rounded-full bg-[#C4161C] mt-3.5 transition-all duration-300 group-hover:w-16"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
+                </div>
+              ))}
+            </div>
+
+            {/* Right Soft Edge Fade + Subtle Interactive Slide Dots */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none hidden sm:block absolute top-0 right-0 bottom-0 w-24 xl:w-32 bg-gradient-to-l from-[#F9F7F3] via-[#F9F7F3]/75 to-transparent z-20"
+            />
+            <div className="hidden sm:flex items-center gap-1.5 absolute bottom-12 right-6 xl:right-8 z-30">
+              {[0, 1, 2].map((dotIdx) => (
+                <button
+                  key={dotIdx}
+                  type="button"
+                  onClick={() => scrollToDot(dotIdx)}
+                  aria-label={`Jump to articles group ${dotIdx + 1}`}
+                  className={`rounded-full transition-all duration-300 cursor-pointer ${
+                    activeDot === dotIdx
+                      ? "w-2 h-2 bg-[#171717]"
+                      : "w-1.5 h-1.5 bg-[#9E9890]/60 hover:bg-[#C4161C]"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>

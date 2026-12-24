@@ -4,6 +4,7 @@ import Swal from "sweetalert2";
 import { validateImage } from "./imagevalidation";
 import { Edit2, Plus, Trash2 } from "lucide-react";
 import { FiPlus } from "react-icons/fi";
+import Loader from "./Loader";
 
 const GalleryModal = ({ isOpen, onClose, onSubmit, formData, setFormData, uploadImage, loading }) => {
     if (!isOpen) return null;
@@ -113,6 +114,7 @@ const GalleryDashboard = () => {
   const [gallery, setGallery] = useState([]);
   const [formData, setFormData] = useState({ type: "", imageUrl: "" });
   const [loading, setLoading] = useState(false);
+  const [isFetching, setIsFetching] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const api = import.meta.env.VITE_API_URL;
@@ -123,10 +125,13 @@ const GalleryDashboard = () => {
 
   const fetchGallery = async () => {
     try {
+      setIsFetching(true);
       const response = await axios.get(`${api}/gallery/getall`);
-      setGallery(response.data);
+      setGallery(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error("Error fetching gallery:", error);
+    } finally {
+      setIsFetching(false);
     }
   };
 
@@ -229,6 +234,19 @@ const GalleryDashboard = () => {
     setFormData({ type: "", imageUrl: "" });
     setShowModal(false);
   };
+
+  if (isFetching) {
+    return (
+      <div className="p-2 sm:p-4">
+        <div className="bg-white rounded-xl border border-neutral-200/80 shadow-sm">
+          <Loader
+            label="Loading gallery..."
+            sublabel="Fetching uploaded photos and event media"
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 bg-gradient-to-br from-gray-50 via-white to-red-50">

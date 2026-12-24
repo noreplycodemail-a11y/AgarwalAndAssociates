@@ -4,9 +4,11 @@ import Swal from "sweetalert2";
 import BlogModal from "./BlogModal";
 import { FiEdit, FiTrash2, FiPlus, FiSearch } from "react-icons/fi";
 import { Eye, EyeOff } from "lucide-react";
+import Loader from "./Loader";
 
 const BlogDashboard = () => {
   const [blogs, setBlogs] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [selectedBlog, setSelectedBlog] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -19,11 +21,14 @@ const BlogDashboard = () => {
 
   const fetchBlogs = async () => {
     try {
+      setLoading(true);
       const response = await axios.get(`${api}/blog/getall`);
-      setBlogs(response.data);
+      setBlogs(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error("Error fetching blog data:", error);
       Swal.fire("Error!", "Failed to fetch blogs.", "error");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -87,6 +92,19 @@ const BlogDashboard = () => {
       <div className="p-6">
         <div className="bg-white rounded border p-6">
           <BlogModal blogData={selectedBlog} onClose={handleCloseForm} />
+        </div>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="p-2 sm:p-4">
+        <div className="bg-white rounded-xl border border-neutral-200/80 shadow-sm">
+          <Loader
+            label="Loading blogs..."
+            sublabel="Fetching published articles and drafts"
+          />
         </div>
       </div>
     );

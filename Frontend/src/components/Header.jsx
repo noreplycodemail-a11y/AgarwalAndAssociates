@@ -117,11 +117,11 @@ export default function Header({ onOpenConsulting }) {
       className={`fixed left-0 right-0 z-50 transition-all duration-300 ease-out animate-[heroFadeUp_600ms_ease-out_forwards] ${
         isScrolled
           ? "top-0 mx-0 rounded-none bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-sm"
-          : "top-6 lg:top-[26px] mx-[3.5%] sm:mx-[4%] rounded-full bg-white/10 backdrop-blur-md border border-[rgba(255,255,255,0.35)]"
+          : "top-5 lg:top-6 mx-3 sm:mx-5 xl:mx-[4%] rounded-full bg-white/10 backdrop-blur-md border border-[rgba(255,255,255,0.35)]"
       }`}
     >
-      <div className="w-full max-w-[1440px] mx-auto px-5 sm:px-7 lg:px-8">
-        <div className="flex items-center justify-between h-[68px] lg:h-[78px] gap-4">
+      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-5 lg:px-5 xl:px-7">
+        <div className="flex items-center justify-between h-[64px] lg:h-[72px] gap-2 xl:gap-4 min-w-0">
           {/* Left: Agarwal & Associates Logo */}
           <Link
             aria-label="Agarwal & Associates Home"
@@ -131,16 +131,16 @@ export default function Header({ onOpenConsulting }) {
             <img
               src={isScrolled ? logoDark : logoLight}
               alt="Agarwal & Associates Logo"
-              className="h-8 sm:h-9 lg:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+              className="h-8 lg:h-8 xl:h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
             />
             <span
-              className={`mx-2.5 sm:mx-3 h-6 sm:h-7 w-px transition-colors duration-300 ${
+              className={`hidden xl:block mx-2.5 h-6 w-px transition-colors duration-300 ${
                 isScrolled ? "bg-gray-300" : "bg-white/30"
               }`}
               aria-hidden="true"
             />
             <span
-              className={`flex flex-col text-[10px] sm:text-[11px] lg:text-[12px] font-bold tracking-[0.14em] leading-[1.2] transition-colors duration-300 ${
+              className={`hidden xl:flex flex-col text-[10.5px] font-bold tracking-[0.14em] leading-[1.2] transition-colors duration-300 whitespace-nowrap ${
                 isScrolled ? "text-[#171717]" : "text-white"
               }`}
             >
@@ -154,9 +154,9 @@ export default function Header({ onOpenConsulting }) {
           {/* Center: Desktop Navigation */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex items-center h-full"
+            className="hidden lg:flex items-center h-full min-w-0"
           >
-            <ul className="flex items-center h-full gap-4 xl:gap-7 2xl:gap-8">
+            <ul className="flex items-center h-full gap-3 lg:gap-3.5 xl:gap-5 2xl:gap-7">
               {navItems.map((item) => {
                 const active = isActive(item.path);
                 return (
@@ -174,7 +174,7 @@ export default function Header({ onOpenConsulting }) {
                           type="button"
                           aria-expanded={openDropdown === item.id}
                           aria-haspopup="true"
-                          className={`relative py-2 flex items-center gap-1 text-[14px] xl:text-[15.5px] 2xl:text-[16px] tracking-[0.2px] whitespace-nowrap transition-colors duration-200 cursor-pointer ${
+                          className={`relative py-2 flex items-center gap-1 text-[13px] xl:text-[14px] 2xl:text-[15px] tracking-[0.15px] whitespace-nowrap transition-colors duration-200 cursor-pointer ${
                             active
                               ? isScrolled
                                 ? "font-semibold text-[#E51B23]"
@@ -237,7 +237,7 @@ export default function Header({ onOpenConsulting }) {
                     ) : (
                       <Link
                         to={item.path}
-                        className={`relative py-2 flex items-center text-[14px] xl:text-[15.5px] 2xl:text-[16px] tracking-[0.2px] whitespace-nowrap transition-colors duration-200 ${
+                        className={`relative py-2 flex items-center text-[13px] xl:text-[14px] 2xl:text-[15px] tracking-[0.15px] whitespace-nowrap transition-colors duration-200 ${
                           active
                             ? isScrolled
                               ? "font-semibold text-[#E51B23]"
@@ -268,9 +268,9 @@ export default function Header({ onOpenConsulting }) {
           <button
             type="button"
             onClick={onOpenConsulting}
-            className="hidden lg:inline-flex items-center gap-2 shrink-0 px-5 py-2.5 rounded-full text-[14px] xl:text-[15px] font-semibold tracking-wide bg-[#E51B23] hover:bg-[#C81018] text-white transition-colors duration-200 cursor-pointer whitespace-nowrap"
+            className="hidden lg:inline-flex items-center gap-1.5 xl:gap-2 shrink-0 px-3.5 xl:px-4 2xl:px-5 py-2 xl:py-2.5 rounded-full text-[12px] xl:text-[13px] 2xl:text-[14px] font-semibold tracking-wide bg-[#E51B23] hover:bg-[#C81018] text-white transition-colors duration-200 cursor-pointer whitespace-nowrap"
           >
-            <Calendar size={15} className="shrink-0" />
+            <Calendar size={14} className="shrink-0" />
             <span>Book Free Consulting</span>
           </button>
 

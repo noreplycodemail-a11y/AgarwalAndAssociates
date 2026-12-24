@@ -3,6 +3,7 @@ import axios from "axios";
 import Swal from "sweetalert2";
 import { Trash2, Edit2, User, Calendar } from "lucide-react";
 import TeamForm from "./SaveTeam";
+import Loader from "./Loader";
 
 const TeamDashboard = () => {
   const [team, setTeam] = useState([]);
@@ -91,10 +92,12 @@ const TeamDashboard = () => {
 
   if (loading) {
     return (
-      <div className="p-8">
-        <div className="text-center">
-          <div className="animate-spin w-8 h-8 border-4 border-red-500 border-t-transparent rounded-full mx-auto mb-4"></div>
-          <p>Loading team data...</p>
+      <div className="p-2 sm:p-4">
+        <div className="bg-white rounded-xl border border-neutral-200/80 shadow-sm">
+          <Loader
+            label="Loading team members..."
+            sublabel="Fetching architects and staff profiles"
+          />
         </div>
       </div>
     );

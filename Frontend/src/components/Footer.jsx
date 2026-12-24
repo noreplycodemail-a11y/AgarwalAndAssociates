@@ -13,8 +13,16 @@ import { useDispatch, useSelector } from "react-redux";
 import { fetchBlogData } from "../redux/dataSlice";
 import BlogData from "../Data/BlogData";
 import cclogo from "../assets/ccogo-suhel.webp";
-import logoLight from "../assets/logo-light.png";
+import logoDark from "../assets/logo-removebg.png";
 import Reveal from "./Reveal";
+
+const GRID_STYLE = {
+  backgroundImage: `
+    linear-gradient(to right, #D8D4CD35 1px, transparent 1px),
+    linear-gradient(to bottom, #D8D4CD35 1px, transparent 1px)
+  `,
+  backgroundSize: "30px 30px",
+};
 
 const QUICK_LINKS = [
   { label: "About Us", to: "/about" },
@@ -57,28 +65,21 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative bg-[#070709] text-gray-300 border-t border-white/10 overflow-hidden">
-      {/* Subtle Background Architectural Grid */}
+    <footer
+      className="relative bg-[#F8F7F4] text-[#44403C] border-t border-[#D8D4CD] overflow-hidden"
+      style={{ fontFamily: "'Manrope', sans-serif" }}
+    >
+      {/* Subtle Light Architectural Blueprint Grid */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.03]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(255,255,255,0.75) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.75) 1px, transparent 1px)",
-          backgroundSize: "72px 72px",
-        }}
+        className="pointer-events-none absolute inset-0"
+        style={GRID_STYLE}
       />
 
-      {/* Ambient Crimson Glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[220px] rounded-full bg-[#e61922]/[0.08] blur-[120px]"
-      />
-
-      <div className="relative z-10 container mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10 xl:px-12 pt-10 lg:pt-12">
+      <div className="relative z-10 container mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10 xl:px-12 pt-12 lg:pt-14">
         {/* Top Band: Brand Identity + Pre-Footer CTA */}
         <Reveal variant="up" duration={700}>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-9 lg:pb-10 border-b border-white/10 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10 border-b border-[#D8D4CD] items-center">
             {/* Left: Brand */}
             <div className="lg:col-span-5">
               <Link
@@ -87,25 +88,25 @@ export default function Footer() {
                 className="inline-flex items-center group mb-5"
               >
                 <img
-                  src={logoLight}
+                  src={logoDark}
                   alt="Agarwal & Associates Logo"
                   className="h-10 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                 />
                 <span
-                  className="mx-3.5 h-8 w-px bg-white/25"
+                  className="mx-3.5 h-8 w-px bg-[#D8D4CD]"
                   aria-hidden="true"
                 />
-                <span className="flex flex-col text-xs sm:text-[13px] font-bold tracking-[0.14em] leading-[1.2] text-white">
+                <span className="flex flex-col text-xs sm:text-[13px] font-bold tracking-[0.14em] leading-[1.2] text-[#171717]">
                   <span>AGARWAL &amp;</span>
-                  <span className="text-gray-400">ASSOCIATES</span>
+                  <span className="text-[#62605B]">ASSOCIATES</span>
                 </span>
               </Link>
 
-              <p className="text-sm sm:text-[15px] text-gray-400 leading-relaxed max-w-md mb-6">
+              <p className="text-sm sm:text-[15px] text-[#62605B] leading-relaxed max-w-md mb-6">
                 Crafting iconic residential, commercial, and institutional
                 landmarks across India since{" "}
-                <span className="text-white font-medium">1993</span> — blending
-                timeless architecture with human-centered engineering.
+                <span className="text-[#171717] font-semibold">1993</span> —
+                blending timeless architecture with human-centered engineering.
               </p>
 
               {/* Refined Social Buttons */}
@@ -115,7 +116,7 @@ export default function Footer() {
                   href="https://www.facebook.com/profile.php?id=100081272239706"
                   target="_blank"
                   rel="noreferrer"
-                  className="w-10 h-10 rounded-full border border-white/15 bg-white/[0.03] hover:bg-[#e61922] hover:border-[#e61922] text-gray-200 hover:text-white flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5"
+                  className="w-10 h-10 rounded-full border border-[#D8D4CD] bg-white hover:bg-[#B6242B] hover:border-[#B6242B] text-[#171717] hover:text-white flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5 shadow-sm"
                 >
                   <FaFacebookF size={14} />
                 </a>
@@ -124,69 +125,71 @@ export default function Footer() {
                   href="https://www.linkedin.com/in/architectrajnishagarwal/"
                   target="_blank"
                   rel="noreferrer"
-                  className="w-10 h-10 rounded-full border border-white/15 bg-white/[0.03] hover:bg-[#e61922] hover:border-[#e61922] text-gray-200 hover:text-white flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5"
+                  className="w-10 h-10 rounded-full border border-[#D8D4CD] bg-white hover:bg-[#B6242B] hover:border-[#B6242B] text-[#171717] hover:text-white flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5 shadow-sm"
                 >
                   <FaLinkedinIn size={15} />
                 </a>
                 <a
                   aria-label="Call Us"
                   href="tel:0522-4062110"
-                  className="w-10 h-10 rounded-full border border-white/15 bg-white/[0.03] hover:bg-[#e61922] hover:border-[#e61922] text-gray-200 hover:text-white flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5"
+                  className="w-10 h-10 rounded-full border border-[#D8D4CD] bg-white hover:bg-[#B6242B] hover:border-[#B6242B] text-[#171717] hover:text-white flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5 shadow-sm"
                 >
                   <Phone size={15} />
                 </a>
               </div>
             </div>
 
-            {/* Right: Sculpted CTA Card */}
+            {/* Right: Light Sculpted CTA Card */}
             <div className="lg:col-span-7">
-              <div className="relative p-7 sm:p-8 xl:p-9 border border-white/12 bg-white/[0.025] backdrop-blur-sm overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div className="relative rounded-xl p-7 sm:p-8 xl:p-9 border border-[#D8D4CD] bg-white shadow-[0_12px_34px_rgba(28,25,23,0.06)] overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-0 left-0 w-4 h-4 border-t border-l border-[#ef1c24]"
+                  className="pointer-events-none absolute top-3 left-3 w-4 h-4 border-t-[1.5px] border-l-[1.5px] border-[#B6242B]"
                 />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-0 right-0 w-4 h-4 border-b border-r border-white/30"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-12 -bottom-12 w-40 h-40 rounded-full bg-[#e61922]/15 blur-2xl"
+                  className="pointer-events-none absolute bottom-3 right-3 w-4 h-4 border-b-[1.5px] border-r-[1.5px] border-[#B6242B]/50"
                 />
 
                 <div className="relative z-10">
-                  <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-[#ff4d54] mb-2">
+                  <p className="text-[11px] font-mono font-semibold tracking-[0.2em] uppercase text-[#B6242B] mb-2">
                     Start A Conversation
                   </p>
-                  <h3 className="text-2xl sm:text-[1.75rem] font-bold text-white tracking-tight leading-snug">
+                  <h3 className="text-2xl sm:text-[1.75rem] font-semibold text-[#171717] tracking-tight leading-snug">
                     Let&apos;s design something{" "}
-                    <span className="text-[#ef1c24]">iconic</span> together.
+                    <span
+                      className="italic text-[#B6242B]"
+                      style={{
+                        fontFamily: "'Cormorant Garamond', Georgia, serif",
+                      }}
+                    >
+                      iconic
+                    </span>{" "}
+                    together.
                   </h3>
                 </div>
 
-                <div className="relative z-10 flex flex-wrap items-center gap-3 shrink-0">
-                  <Link
-                    to="/contact"
-                    className="inline-flex items-center gap-2 bg-[#e61922] hover:bg-[#cc151d] text-white text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 transition-all duration-200 group"
-                  >
-                    <span>Get In Touch</span>
-                    <ArrowRight
-                      size={15}
-                      className="transition-transform duration-200 group-hover:translate-x-1"
-                    />
-                  </Link>
-                </div>
+                <Link
+                  to="/contact"
+                  className="relative z-10 inline-flex items-center gap-2 shrink-0 bg-[#B6242B] hover:bg-[#9E2A2B] text-white text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-md shadow-sm transition-all duration-200 group"
+                >
+                  <span>Get In Touch</span>
+                  <ArrowRight
+                    size={15}
+                    className="transition-transform duration-200 group-hover:translate-x-1"
+                  />
+                </Link>
               </div>
             </div>
           </div>
         </Reveal>
 
         {/* Middle Band: 4 Balanced Architectural Columns */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 py-9 lg:py-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 py-10">
           {/* Quick Links */}
           <div className="lg:col-span-2">
-            <h4 className="flex items-center gap-2.5 text-xs font-mono tracking-[0.2em] uppercase text-white mb-5">
-              <span className="w-4 h-[2px] bg-[#ef1c24]" aria-hidden="true" />
+            <h4 className="flex items-center gap-2.5 text-xs font-mono font-semibold tracking-[0.18em] uppercase text-[#171717] mb-5">
+              <span className="w-4 h-[2px] bg-[#B6242B]" aria-hidden="true" />
               Quick Links
             </h4>
             <ul className="space-y-3">
@@ -194,9 +197,9 @@ export default function Footer() {
                 <li key={item.label}>
                   <Link
                     to={item.to}
-                    className="group inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-all duration-200"
+                    className="group inline-flex items-center gap-2 text-sm text-[#62605B] hover:text-[#B6242B] transition-all duration-200"
                   >
-                    <span className="w-1 h-1 rounded-full bg-white/25 group-hover:bg-[#ef1c24] transition-colors" />
+                    <span className="w-1 h-1 rounded-full bg-[#C5C0B8] group-hover:bg-[#B6242B] transition-colors" />
                     <span className="group-hover:translate-x-0.5 transition-transform duration-200">
                       {item.label}
                     </span>
@@ -208,8 +211,8 @@ export default function Footer() {
 
           {/* Our Services */}
           <div className="lg:col-span-3">
-            <h4 className="flex items-center gap-2.5 text-xs font-mono tracking-[0.2em] uppercase text-white mb-5">
-              <span className="w-4 h-[2px] bg-[#ef1c24]" aria-hidden="true" />
+            <h4 className="flex items-center gap-2.5 text-xs font-mono font-semibold tracking-[0.18em] uppercase text-[#171717] mb-5">
+              <span className="w-4 h-[2px] bg-[#B6242B]" aria-hidden="true" />
               Our Services
             </h4>
             <ul className="space-y-3">
@@ -220,23 +223,23 @@ export default function Footer() {
                       href={item.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="group inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-all duration-200"
+                      className="group inline-flex items-center gap-2 text-sm text-[#62605B] hover:text-[#B6242B] transition-all duration-200"
                     >
-                      <span className="w-1 h-1 rounded-full bg-white/25 group-hover:bg-[#ef1c24] transition-colors" />
+                      <span className="w-1 h-1 rounded-full bg-[#C5C0B8] group-hover:bg-[#B6242B] transition-colors" />
                       <span className="group-hover:translate-x-0.5 transition-transform duration-200">
                         {item.label}
                       </span>
                       <ArrowUpRight
                         size={13}
-                        className="opacity-50 group-hover:text-[#ef1c24] group-hover:opacity-100 transition-all"
+                        className="opacity-60 group-hover:text-[#B6242B] group-hover:opacity-100 transition-all"
                       />
                     </a>
                   ) : (
                     <Link
                       to={item.to}
-                      className="group inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-all duration-200"
+                      className="group inline-flex items-center gap-2 text-sm text-[#62605B] hover:text-[#B6242B] transition-all duration-200"
                     >
-                      <span className="w-1 h-1 rounded-full bg-white/25 group-hover:bg-[#ef1c24] transition-colors" />
+                      <span className="w-1 h-1 rounded-full bg-[#C5C0B8] group-hover:bg-[#B6242B] transition-colors" />
                       <span className="group-hover:translate-x-0.5 transition-transform duration-200">
                         {item.label}
                       </span>
@@ -249,8 +252,8 @@ export default function Footer() {
 
           {/* Latest Blogs */}
           <div className="lg:col-span-3">
-            <h4 className="flex items-center gap-2.5 text-xs font-mono tracking-[0.2em] uppercase text-white mb-5">
-              <span className="w-4 h-[2px] bg-[#ef1c24]" aria-hidden="true" />
+            <h4 className="flex items-center gap-2.5 text-xs font-mono font-semibold tracking-[0.18em] uppercase text-[#171717] mb-5">
+              <span className="w-4 h-[2px] bg-[#B6242B]" aria-hidden="true" />
               Latest Blogs
             </h4>
             <div className="space-y-4">
@@ -258,9 +261,9 @@ export default function Footer() {
                 <Link
                   key={blog._id || blog.id || i}
                   to={`/blog-detail/${blog.slug}`}
-                  className="group flex items-center gap-3.5 p-2 -mx-2 rounded-lg hover:bg-white/[0.04] transition-colors duration-200"
+                  className="group flex items-center gap-3.5 p-2 -mx-2 rounded-lg hover:bg-white transition-colors duration-200"
                 >
-                  <div className="w-16 h-14 shrink-0 overflow-hidden border border-white/10 bg-[#141418]">
+                  <div className="w-14 h-12 shrink-0 rounded-md overflow-hidden border border-[#D8D4CD] bg-[#EFECE6]">
                     <img
                       src={blog.imageUrl || blog.image}
                       alt={blog.title}
@@ -269,10 +272,10 @@ export default function Footer() {
                     />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[10px] font-mono tracking-[0.14em] uppercase text-[#ff4d54] mb-0.5">
+                    <p className="text-[10px] font-mono font-semibold tracking-[0.12em] uppercase text-[#B6242B] mb-0.5">
                       {blog.category || "Article"}
                     </p>
-                    <p className="text-sm font-medium text-gray-200 group-hover:text-white line-clamp-2 leading-snug transition-colors">
+                    <p className="text-sm font-medium text-[#171717] group-hover:text-[#B6242B] line-clamp-2 leading-snug transition-colors">
                       {blog.title}
                     </p>
                   </div>
@@ -283,24 +286,26 @@ export default function Footer() {
 
           {/* Contact Us */}
           <div className="lg:col-span-4 min-w-0">
-            <h4 className="flex items-center gap-2.5 text-xs font-mono tracking-[0.2em] uppercase text-white mb-5">
-              <span className="w-4 h-[2px] bg-[#ef1c24]" aria-hidden="true" />
+            <h4 className="flex items-center gap-2.5 text-xs font-mono font-semibold tracking-[0.18em] uppercase text-[#171717] mb-5">
+              <span className="w-4 h-[2px] bg-[#B6242B]" aria-hidden="true" />
               Contact Us
             </h4>
             <ul className="space-y-4">
               <li>
                 <a
                   href="tel:05224062110"
-                  className="group flex items-start gap-3 text-sm text-gray-300 hover:text-white transition-colors"
+                  className="group flex items-start gap-3 text-sm text-[#44403C] hover:text-[#B6242B] transition-colors"
                 >
-                  <span className="w-9 h-9 rounded-lg border border-white/12 bg-white/[0.03] group-hover:border-[#ef1c24]/50 group-hover:bg-[#ef1c24]/10 text-[#ef1c24] flex items-center justify-center shrink-0 transition-colors">
+                  <span className="w-9 h-9 rounded-lg border border-[#D8D4CD] bg-white group-hover:border-[#B6242B] group-hover:bg-[#B6242B] text-[#B6242B] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
                     <Phone size={15} />
                   </span>
                   <div className="pt-0.5">
-                    <p className="text-[10px] font-mono tracking-[0.14em] uppercase text-gray-500">
+                    <p className="text-[10px] font-mono tracking-[0.14em] uppercase text-[#82796E]">
                       Phone
                     </p>
-                    <p className="font-medium mt-0.5">0522-4062110</p>
+                    <p className="font-semibold text-[#171717] group-hover:text-[#B6242B] mt-0.5 transition-colors">
+                      0522-4062110
+                    </p>
                   </div>
                 </a>
               </li>
@@ -308,16 +313,16 @@ export default function Footer() {
               <li>
                 <a
                   href="mailto:associatesagarwallko@gmail.com"
-                  className="group flex items-start gap-3 text-sm text-gray-300 hover:text-white transition-colors min-w-0"
+                  className="group flex items-start gap-3 text-sm text-[#44403C] hover:text-[#B6242B] transition-colors min-w-0"
                 >
-                  <span className="w-9 h-9 rounded-lg border border-white/12 bg-white/[0.03] group-hover:border-[#ef1c24]/50 group-hover:bg-[#ef1c24]/10 text-[#ef1c24] flex items-center justify-center shrink-0 transition-colors">
+                  <span className="w-9 h-9 rounded-lg border border-[#D8D4CD] bg-white group-hover:border-[#B6242B] group-hover:bg-[#B6242B] text-[#B6242B] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
                     <Mail size={15} />
                   </span>
                   <div className="pt-0.5 min-w-0">
-                    <p className="text-[10px] font-mono tracking-[0.14em] uppercase text-gray-500">
+                    <p className="text-[10px] font-mono tracking-[0.14em] uppercase text-[#82796E]">
                       Email
                     </p>
-                    <p className="font-medium mt-0.5 text-[13px] xl:text-sm sm:whitespace-nowrap">
+                    <p className="font-semibold text-[#171717] group-hover:text-[#B6242B] mt-0.5 text-[13px] xl:text-sm sm:whitespace-nowrap transition-colors">
                       associatesagarwallko@gmail.com
                     </p>
                   </div>
@@ -329,16 +334,16 @@ export default function Footer() {
                   href="https://maps.app.goo.gl/o5pdPpz7rtbvcN1N8"
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex items-start gap-3 text-sm text-gray-300 hover:text-white transition-colors"
+                  className="group flex items-start gap-3 text-sm text-[#44403C] hover:text-[#B6242B] transition-colors"
                 >
-                  <span className="w-9 h-9 rounded-lg border border-white/12 bg-white/[0.03] group-hover:border-[#ef1c24]/50 group-hover:bg-[#ef1c24]/10 text-[#ef1c24] flex items-center justify-center shrink-0 transition-colors">
+                  <span className="w-9 h-9 rounded-lg border border-[#D8D4CD] bg-white group-hover:border-[#B6242B] group-hover:bg-[#B6242B] text-[#B6242B] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
                     <MapPin size={15} />
                   </span>
                   <div className="pt-0.5">
-                    <p className="text-[10px] font-mono tracking-[0.14em] uppercase text-gray-500">
+                    <p className="text-[10px] font-mono tracking-[0.14em] uppercase text-[#82796E]">
                       Studio
                     </p>
-                    <p className="mt-0.5 leading-snug">
+                    <p className="mt-0.5 leading-snug text-[#44403C]">
                       HIG-42 Sector-E, Aliganj, Lucknow
                     </p>
                   </div>
@@ -349,28 +354,28 @@ export default function Footer() {
         </div>
 
         {/* Bottom Legal & Credit Bar */}
-        <div className="border-t border-white/10 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-gray-500 text-center md:text-left">
+        <div className="border-t border-[#D8D4CD] py-5 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-[#62605B] text-center md:text-left">
             &copy; {new Date().getFullYear()}{" "}
-            <span className="text-gray-300 font-medium">
+            <span className="text-[#171717] font-semibold">
               Agarwal &amp; Associates
             </span>
             . All rights reserved.
           </p>
 
-          <div className="flex items-center gap-2 text-xs text-gray-500">
+          <div className="flex items-center gap-2 text-xs text-[#62605B]">
             <span>Designed by</span>
             <a
               aria-label="Code Crafter"
               href="https://www.codecrafter.co.in/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center opacity-85 hover:opacity-100 transition-opacity"
+              className="inline-flex items-center opacity-80 hover:opacity-100 transition-opacity"
             >
               <img
                 src={cclogo}
                 alt="CodeCrafter Logo"
-                className="w-24 sm:w-28 h-auto object-contain"
+                className="w-24 sm:w-28 h-auto object-contain brightness-0"
               />
             </a>
           </div>
@@ -379,10 +384,10 @@ export default function Footer() {
             type="button"
             onClick={scrollToTop}
             aria-label="Scroll back to top"
-            className="inline-flex items-center gap-2 text-xs font-mono tracking-[0.14em] uppercase text-gray-400 hover:text-white transition-colors group cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-mono tracking-[0.14em] uppercase text-[#62605B] hover:text-[#B6242B] transition-colors group cursor-pointer"
           >
             <span>Back to top</span>
-            <span className="w-8 h-8 rounded-full border border-white/15 group-hover:border-[#ef1c24] group-hover:bg-[#e61922] text-white flex items-center justify-center transition-all duration-200">
+            <span className="w-8 h-8 rounded-full border border-[#D8D4CD] bg-white group-hover:border-[#B6242B] group-hover:bg-[#B6242B] text-[#171717] group-hover:text-white flex items-center justify-center transition-all duration-200">
               <ArrowUp size={13} />
             </span>
           </button>

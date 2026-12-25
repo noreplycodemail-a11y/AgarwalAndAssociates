@@ -129,7 +129,7 @@ export default function AboutUsPage() {
       {/* 01 / WHO WE ARE — Minimal Editorial Split */}
       <section
         id="about"
-        className="relative bg-[#F9F7F3] py-16 md:py-20 lg:py-24 overflow-x-clip"
+        className="relative bg-[#F9F7F3] py-10 md:py-12 lg:py-14 overflow-x-clip"
       >
         <div
           aria-hidden="true"
@@ -138,22 +138,6 @@ export default function AboutUsPage() {
         />
 
         <div className="relative z-10 container mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-10">
-          {/* Index Bar */}
-          <div className="flex items-center justify-between border-b border-[#E5E0D8] pb-3.5 mb-12 lg:mb-16">
-            <div className="flex items-center gap-3">
-              <span
-                className="inline-block w-8 h-[2px] bg-[#9E1C22]"
-                aria-hidden="true"
-              />
-              <span className="text-[#82796E] text-xs font-medium tracking-[0.2em] uppercase">
-                Who We Are
-              </span>
-            </div>
-            <span className="text-[10px] sm:text-xs font-mono tracking-[0.16em] text-[#82796E]">
-              01 / ABOUT US
-            </span>
-          </div>
-
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             {/* Left Story Column */}
             <div className="lg:col-span-6">

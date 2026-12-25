@@ -141,14 +141,14 @@ export default function Footer() {
 
             {/* Right: Light Sculpted CTA Card */}
             <div className="lg:col-span-7">
-              <div className="relative rounded-xl p-7 sm:p-8 xl:p-9 border border-[#D8D4CD] bg-white shadow-[0_12px_34px_rgba(28,25,23,0.06)] overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div className="relative rounded-2xl p-7 sm:p-8 xl:p-9 border border-[#D8D4CD] bg-white shadow-[0_12px_34px_rgba(28,25,23,0.06)] overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-3 left-3 w-4 h-4 border-t-[1.5px] border-l-[1.5px] border-[#B6242B]"
+                  className="pointer-events-none absolute top-3.5 left-3.5 w-4 h-4 rounded-tl-md border-t-[1.5px] border-l-[1.5px] border-[#B6242B]"
                 />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-3 right-3 w-4 h-4 border-b-[1.5px] border-r-[1.5px] border-[#B6242B]/50"
+                  className="pointer-events-none absolute bottom-3.5 right-3.5 w-4 h-4 rounded-br-md border-b-[1.5px] border-r-[1.5px] border-[#B6242B]/50"
                 />
 
                 <div className="relative z-10">

@@ -31,7 +31,7 @@ export default function DirectorSection() {
           {/* LEFT: Signature Architectural Frame + Portrait + 26+ Stat */}
           <div className="lg:col-span-6 flex items-stretch">
             <Reveal variant="left" duration={800} className="w-full flex">
-              <div className="relative w-full mx-auto max-w-[540px] flex flex-col justify-center pt-5 pb-7 sm:pl-6">
+              <div className="relative w-full mx-auto max-w-[460px] flex flex-col justify-center pt-5 pb-7 sm:pl-6">
                 {/* Outer Architectural Thick Crimson Top-Left L-Bracket */}
                 <span
                   aria-hidden="true"
@@ -43,35 +43,35 @@ export default function DirectorSection() {
                   className="pointer-events-none hidden sm:block absolute right-0 top-[30%] bottom-10 w-[2px] bg-[#9E1C22]"
                 />
 
-                {/* White Inner Frame Containing Portrait + 26+ (stretches equally) */}
-                <div className="relative flex-1 flex bg-white p-3 sm:p-4 shadow-[0_22px_55px_-28px_rgba(28,25,23,0.22)] border border-[#E7E2D9]">
-                  <div className="grid grid-cols-12 gap-3 sm:gap-4 items-stretch w-full">
-                    {/* Portrait */}
-                    <Link
-                      to="/about-ar-rajnish-agarwal"
-                      className="group col-span-8 relative min-h-[300px] sm:min-h-[360px] lg:min-h-full overflow-hidden bg-[#EAE5DC] block"
-                    >
-                      <img
-                        src={directorImg}
-                        alt="Ar. Rajnish Agarwal - Founder & Principal Architect"
-                        className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
-                      />
-                    </Link>
+                {/* Full-Width White Frame Containing Portrait + Floating 26+ Badge (Zero Empty Space) */}
+                <div className="relative flex-1 flex bg-white p-3 sm:p-3.5 shadow-[0_22px_55px_-28px_rgba(28,25,23,0.22)] border border-[#E7E2D9]">
+                  <Link
+                    to="/about-ar-rajnish-agarwal"
+                    className="group relative w-full min-h-[340px] sm:min-h-[400px] lg:min-h-full overflow-hidden bg-[#EAE5DC] block"
+                  >
+                    <img
+                      src={directorImg}
+                      alt="Ar. Rajnish Agarwal - Founder & Principal Architect"
+                      className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent"
+                    />
+                  </Link>
 
-                    {/* 26+ Years Experience Side Slot */}
-                    <div className="col-span-4 flex flex-col justify-start pt-3 sm:pt-5 pl-1 sm:pl-2">
-                      <span className="text-3xl sm:text-[2.65rem] font-extrabold tracking-tight text-[#8B1A1F] leading-none">
-                        26+
-                      </span>
-                      <p className="mt-2 text-[10px] sm:text-xs font-semibold tracking-[0.14em] uppercase text-[#292524] leading-snug">
+                  {/* Floating Crisp Architectural 26+ Experience Badge (Top-Right) */}
+                  <div className="absolute -top-4 -right-3 sm:-right-5 z-20 bg-white border border-[#E5E0D8] px-4 sm:px-5 py-3 shadow-[0_14px_30px_-14px_rgba(28,25,23,0.22)] flex items-center gap-3">
+                    <span className="text-2xl sm:text-[2.1rem] font-extrabold tracking-tight text-[#8B1A1F] leading-none">
+                      26+
+                    </span>
+                    <div className="border-l border-[#E5E0D8] pl-3 leading-tight">
+                      <p className="text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-[#171717]">
                         Years
-                        <br />
+                      </p>
+                      <p className="text-[9.5px] sm:text-[10px] font-medium tracking-[0.1em] uppercase text-[#78716C]">
                         Experience
                       </p>
-                      <span
-                        aria-hidden="true"
-                        className="block w-8 h-[2px] bg-[#9E1C22] mt-4"
-                      />
                     </div>
                   </div>
                 </div>

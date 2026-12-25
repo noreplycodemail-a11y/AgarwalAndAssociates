@@ -73,7 +73,7 @@ export default function OurTeam() {
 
       <section
         id="our-team"
-        className="relative py-16 md:py-20 lg:py-24 overflow-x-clip"
+        className="relative py-10 md:py-12 lg:py-14 overflow-x-clip"
       >
         <div
           aria-hidden="true"
@@ -82,46 +82,6 @@ export default function OurTeam() {
         />
 
         <div className="relative z-10 container mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-10">
-          {/* Editorial Index Bar */}
-          <div className="flex items-center justify-between border-b border-[#E5E0D8] pb-3.5 mb-10 lg:mb-12">
-            <div className="flex items-center gap-3">
-              <span
-                className="inline-block w-8 h-[2px] bg-[#9E1C22]"
-                aria-hidden="true"
-              />
-              <span className="text-[#82796E] text-xs font-medium tracking-[0.2em] uppercase">
-                Studio People
-              </span>
-            </div>
-            <span className="text-[10px] sm:text-xs font-mono tracking-[0.16em] text-[#82796E]">
-              {team.length > 0
-                ? `${String(team.length).padStart(2, "0")} MEMBERS`
-                : "LEADERSHIP & TEAM"}
-            </span>
-          </div>
-
-          {/* Section Heading */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-12 lg:mb-14">
-            <Reveal variant="up" delay={40}>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171717] leading-[1.08]">
-                Our Leadership{" "}
-                <span
-                  className="italic font-bold text-[#9E1C22]"
-                  style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-                >
-                  Team.
-                </span>
-              </h2>
-            </Reveal>
-
-            <Reveal variant="up" delay={100}>
-              <p className="text-sm sm:text-[15px] text-[#62605B] max-w-md leading-relaxed">
-                Meet the architects, engineers, and designers bringing clarity,
-                craft, and precision to every space we create.
-              </p>
-            </Reveal>
-          </div>
-
           {/* Loading State */}
           {isLoading && (
             <div className="flex flex-col items-center justify-center py-20">

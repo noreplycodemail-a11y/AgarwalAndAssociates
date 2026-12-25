@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { X, ChevronDown, Calendar, Menu } from "lucide-react";
+import { X, ChevronDown, Calendar, Menu, Home } from "lucide-react";
 import logoDark from "../assets/logo-removebg.png";
 import logoLight from "../assets/logo-light.png";
 
@@ -52,9 +52,9 @@ export default function Header({ onOpenConsulting }) {
     setOpenDropdown((prev) => (prev === id ? null : id));
 
   const navItems = [
-    { name: "Home", path: "/" },
+    { name: "Home", path: "/", isIcon: true },
     {
-      name: "About Us",
+      name: "Studio",
       path: "/about",
       id: "about",
       isDropdown: true,
@@ -64,7 +64,7 @@ export default function Header({ onOpenConsulting }) {
       ],
     },
     {
-      name: "Projects",
+      name: "Portfolio",
       path: "/projects",
       id: "projects",
       isDropdown: true,
@@ -77,7 +77,7 @@ export default function Header({ onOpenConsulting }) {
       ],
     },
     {
-      name: "Services",
+      name: "Expertise",
       path: "/services",
       id: "services",
       isDropdown: true,
@@ -92,19 +92,10 @@ export default function Header({ onOpenConsulting }) {
         { name: "Urban Planning", path: "/services/urban-planning" },
       ],
     },
-    {
-      name: "Gallery",
-      path: "/gallery",
-      id: "gallery",
-      isDropdown: true,
-      dropdownItems: [
-        { name: "Photo Gallery", path: "/gallery?type=photo" },
-        { name: "Event Gallery", path: "/gallery?type=event" },
-      ],
-    },
-    { name: "Testimonials", path: "/testimonials" },
-    { name: "Blog", path: "/blog" },
-    { name: "Contact Us", path: "/contact" },
+    { name: "Visual Stories", path: "/gallery" },
+    { name: "Client Voices", path: "/testimonials" },
+    { name: "Journal", path: "/blog" },
+    { name: "Let's Connect", path: "/contact" },
   ];
 
   const isActive = (path) => {
@@ -237,6 +228,7 @@ export default function Header({ onOpenConsulting }) {
                     ) : (
                       <Link
                         to={item.path}
+                        aria-label={item.isIcon ? "Home" : undefined}
                         className={`relative py-2 flex items-center text-[13px] xl:text-[14px] 2xl:text-[15px] tracking-[0.15px] whitespace-nowrap transition-colors duration-200 ${
                           active
                             ? isScrolled
@@ -247,7 +239,7 @@ export default function Header({ onOpenConsulting }) {
                             : "font-medium text-white/90 hover:text-white"
                         }`}
                       >
-                        {item.name}
+                        {item.isIcon ? <Home size={16} aria-hidden="true" /> : item.name}
                         <span
                           className={`absolute bottom-0 left-0 right-0 h-[2px] bg-[#E51B23] transition-transform duration-300 origin-left ${
                             active
@@ -271,7 +263,7 @@ export default function Header({ onOpenConsulting }) {
             className="hidden lg:inline-flex items-center gap-1.5 xl:gap-2 shrink-0 px-3.5 xl:px-4 2xl:px-5 py-2 xl:py-2.5 rounded-full text-[12px] xl:text-[13px] 2xl:text-[14px] font-semibold tracking-wide bg-[#E51B23] hover:bg-[#C81018] text-white transition-colors duration-200 cursor-pointer whitespace-nowrap"
           >
             <Calendar size={14} className="shrink-0" />
-            <span>Book Free Consulting</span>
+            <span>Let&apos;s Build Together</span>
           </button>
 
           {/* Mobile Menu Button */}
@@ -353,6 +345,7 @@ export default function Header({ onOpenConsulting }) {
                 ) : (
                   <Link
                     to={item.path}
+                    aria-label={item.isIcon ? "Home" : undefined}
                     className={`block px-3 py-2.5 text-sm font-medium border-b transition-colors ${
                       isActive(item.path)
                         ? "text-[#E51B23] border-[#E51B23]/40"
@@ -362,7 +355,7 @@ export default function Header({ onOpenConsulting }) {
                     }`}
                     onClick={() => setIsMenuOpen(false)}
                   >
-                    {item.name}
+                    {item.isIcon ? <Home size={16} aria-hidden="true" /> : item.name}
                   </Link>
                 )}
               </li>
@@ -379,7 +372,7 @@ export default function Header({ onOpenConsulting }) {
               className="flex items-center justify-center gap-2 w-full rounded-full bg-[#E51B23] hover:bg-[#C81018] text-white py-3 text-sm font-semibold tracking-wide transition-colors cursor-pointer"
             >
               <Calendar size={15} />
-              <span>Book Free Consulting</span>
+              <span>Let&apos;s Build Together</span>
             </button>
           </div>
         </div>

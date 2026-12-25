@@ -132,7 +132,7 @@ export default function ProjectPage() {
         items={[{ name: "Projects", path: "/projects" }]}
       />
 
-      <section className="relative py-14 md:py-18 lg:py-20 overflow-x-clip">
+      <section className="relative py-10 md:py-12 lg:py-14 overflow-x-clip">
         {/* Subtle Architectural CAD Grid */}
         <div
           aria-hidden="true"
@@ -141,69 +141,38 @@ export default function ProjectPage() {
         />
 
         <div className="relative z-10 container mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10 xl:px-12">
-          {/* Editorial Index Bar */}
-          <div className="flex items-center justify-between border-b border-[#E5E0D8] pb-3.5 mb-8">
-            <div className="flex items-center gap-3">
-              <span
-                className="inline-block w-8 h-[2px] bg-[#9E1C22]"
-                aria-hidden="true"
-              />
-              <span className="text-[#82796E] text-xs font-medium tracking-[0.2em] uppercase">
-                Complete Portfolio
-              </span>
+          {/* Clean Single-Line Category Filter Bar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D8D3C9] mb-8 lg:mb-10">
+            <div className="flex flex-nowrap items-center gap-1 sm:gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {CATEGORIES.map((category) => {
+                const active =
+                  activeFilter.toLowerCase() === category.id.toLowerCase();
+                return (
+                  <button
+                    key={category.id}
+                    type="button"
+                    onClick={() => handleFilterChange(category.id)}
+                    className={`relative px-2.5 xl:px-3.5 py-2.5 text-[11px] xl:text-xs font-semibold tracking-[0.1em] uppercase whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      active
+                        ? "text-[#9E1C22]"
+                        : "text-[#78716C] hover:text-[#171717]"
+                    }`}
+                  >
+                    {category.name}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute bottom-0 left-0 right-0 h-[2px] bg-[#9E1C22] transition-transform duration-300 origin-left ${
+                        active ? "scale-x-100" : "scale-x-0"
+                      }`}
+                    />
+                  </button>
+                );
+              })}
             </div>
-            <span className="text-[10px] sm:text-xs font-mono tracking-[0.16em] text-[#82796E]">
+            <span className="hidden sm:inline-block text-[11px] font-mono tracking-[0.16em] text-[#82796E] pb-2.5 shrink-0">
               {String(filteredProjects.length).padStart(2, "0")} /{" "}
               {String(allProjects.length).padStart(2, "0")} WORKS
             </span>
-          </div>
-
-          {/* Heading + Single-Line Home-Style Underline Filter Bar */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 lg:mb-12">
-            <Reveal variant="up" delay={40}>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171717] leading-[1.08]">
-                Signature{" "}
-                <span
-                  className="italic font-bold text-[#9E1C22]"
-                  style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-                >
-                  Projects.
-                </span>
-              </h2>
-              <p className="text-sm sm:text-base text-[#62605B] mt-2.5 max-w-lg leading-relaxed">
-                Explore our curated collection of residential, commercial,
-                institutional, and urban planning works.
-              </p>
-            </Reveal>
-
-            <Reveal variant="up" delay={100} className="shrink-0 max-w-full">
-              <div className="flex flex-nowrap items-center gap-1 sm:gap-2 border-b border-[#D8D3C9] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {CATEGORIES.map((category) => {
-                  const active =
-                    activeFilter.toLowerCase() === category.id.toLowerCase();
-                  return (
-                    <button
-                      key={category.id}
-                      type="button"
-                      onClick={() => handleFilterChange(category.id)}
-                      className={`relative px-2.5 xl:px-3.5 py-2.5 text-[11px] xl:text-xs font-semibold tracking-[0.1em] uppercase whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                        active
-                          ? "text-[#9E1C22]"
-                          : "text-[#78716C] hover:text-[#171717]"
-                      }`}
-                    >
-                      {category.name}
-                      <span
-                        aria-hidden="true"
-                        className={`absolute bottom-0 left-0 right-0 h-[2px] bg-[#9E1C22] transition-transform duration-300 origin-left ${
-                          active ? "scale-x-100" : "scale-x-0"
-                        }`}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-            </Reveal>
           </div>
 
           {/* Loading Skeleton Grid (Bento Pattern) */}

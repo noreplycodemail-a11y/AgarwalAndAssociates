@@ -10,8 +10,9 @@ import { Link } from "react-router-dom";
 import Breadcrumb from "../components/Breadcrumb";
 import DirectorSection from "../components/DirectorSection";
 import Reveal from "../components/Reveal";
-import aboutImg from "../assets/about/about.jpg";
+import aboutImg from "../assets/project/b4.jpg";
 import principlesImg from "../assets/banner/services-twilight-villa.jpg";
+import statsBg from "../assets/banner/hero2-img.png";
 
 const GRID_STYLE = {
   backgroundImage: `
@@ -43,7 +44,7 @@ const STATS = [
   { target: 27, suffix: "+", label: "Team Members", index: "01" },
   { target: 5, suffix: "k+", label: "Completed Projects", index: "02" },
   { target: 100, suffix: "%", label: "Client Satisfaction", index: "03" },
-  { target: 18, suffix: "", label: "Design Awards", index: "04" },
+  { target: 18, suffix: "", label: "Awards", index: "04" },
 ];
 
 function CountUp({ target, suffix = "" }) {
@@ -360,31 +361,39 @@ export default function AboutUsPage() {
         </div>
       </section>
 
-      {/* 03 / STUDIO IN NUMBERS — Clean Hairline Counter Strip */}
-      <section className="relative bg-[#F9F7F3] py-14 md:py-16 lg:py-20 border-t border-[#E5E0D8]">
-        <div className="container mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-10">
+      {/* 03 / STUDIO IN NUMBERS — Fixed Parallax Background + Clean Manrope Counter Strip */}
+      <section
+        className="relative py-20 md:py-24 lg:py-28 border-t border-[#E5E0D8] bg-cover bg-center md:bg-fixed overflow-hidden"
+        style={{ backgroundImage: `url(${statsBg})` }}
+      >
+        {/* Dark Architectural Scrim for Crisp Contrast */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/58 to-black/75"
+        />
+
+        <div className="relative z-10 container mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-10">
           <Reveal variant="up" delay={50}>
-            <div className="bg-white rounded-2xl border border-[#E5E0D8] shadow-[0_18px_46px_-28px_rgba(28,25,23,0.12)] overflow-hidden">
-              <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#ECE7DF]">
+            <div className="bg-black/30 backdrop-blur-md rounded-2xl border border-white/20 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)] overflow-hidden">
+              <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/15">
                 {STATS.map((stat, idx) => (
                   <div
                     key={stat.label}
-                    className={`p-7 sm:p-9 lg:p-10 text-center group transition-colors hover:bg-[#FAF8F5] ${
-                      idx % 2 === 1 ? "border-l border-[#ECE7DF] lg:border-l-0" : ""
+                    className={`p-7 sm:p-10 lg:p-12 text-center group transition-colors duration-300 hover:bg-white/10 ${
+                      idx % 2 === 1 ? "border-l border-white/15 lg:border-l-0" : ""
                     }`}
                   >
-                    <p className="text-[10px] font-mono tracking-[0.2em] text-[#A8A29E] mb-3">
+                    <p className="text-[11px] font-mono tracking-[0.2em] text-[#FF5A61] mb-3">
                       {stat.index}
                     </p>
-                    <p
-                      className="text-4xl sm:text-5xl xl:text-[3.4rem] font-bold text-[#9E1C22] leading-none mb-2.5"
-                      style={{
-                        fontFamily: "'Cormorant Garamond', Georgia, serif",
-                      }}
-                    >
+                    <p className="text-4xl sm:text-5xl xl:text-[3.4rem] font-extrabold tracking-tight tabular-nums text-white leading-none mb-3">
                       <CountUp target={stat.target} suffix={stat.suffix} />
                     </p>
-                    <p className="text-xs sm:text-[13px] font-medium uppercase tracking-[0.14em] text-[#57534E]">
+                    <span
+                      aria-hidden="true"
+                      className="block w-8 h-[2px] bg-[#E51B23] mx-auto mb-3 transition-all duration-300 group-hover:w-12"
+                    />
+                    <p className="text-xs sm:text-[13px] font-medium uppercase tracking-[0.16em] text-white/85">
                       {stat.label}
                     </p>
                   </div>

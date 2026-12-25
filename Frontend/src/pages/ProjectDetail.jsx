@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { createPortal } from "react-dom";
 import {
   MapPin,
   Calendar,
@@ -17,6 +18,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { fetchProjectData } from "../redux/dataSlice";
 import InquiryModal from "../components/InquiryModal";
 import Reveal from "../components/Reveal";
+import ProjectMonograph from "../components/ProjectMonograph";
+import { PROJECT_MONOGRAPHS } from "../Data/MountainBreezeArticle";
 
 const GRID_STYLE = {
   backgroundImage: `
@@ -111,6 +114,11 @@ export default function ProjectDetail() {
     if (!Array.isArray(projectData)) return null;
     return projectData.find((item) => item.slug === slug) || null;
   }, [projectData, slug]);
+
+  const monograph = useMemo(
+    () => (project?.slug ? PROJECT_MONOGRAPHS[project.slug] || null : null),
+    [project?.slug]
+  );
 
   const allImages = useMemo(() => extractProjectImages(project), [project]);
 
@@ -644,6 +652,9 @@ export default function ProjectDetail() {
           </div>
         </section>
 
+        {/* Detailed Architectural Monograph (when enriched docs data exists for this project) */}
+        {monograph && <ProjectMonograph article={monograph} />}
+
         {/* Similar Projects Section */}
         {relatedProjects.length > 0 && (
           <section className="relative z-10 py-14 sm:py-16 lg:py-20 border-t border-[#E5E0D8] bg-[#F2EFEA]">
@@ -729,38 +740,41 @@ export default function ProjectDetail() {
         )}
       </div>
 
-      {/* Fullscreen Lightbox Viewer */}
-      {lightboxOpen && activeImage && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Project Image Lightbox"
-          onClick={() => setLightboxOpen(false)}
-          className="fixed inset-0 z-[1200] bg-black/92 backdrop-blur-md flex flex-col items-center justify-between p-4 sm:p-6"
-        >
-          {/* Top Bar */}
+      {/* Fullscreen Lightbox Viewer (Rendered in Portal above Navbar) */}
+      {lightboxOpen &&
+        activeImage &&
+        createPortal(
           <div
-            className="w-full max-w-6xl flex items-center justify-between text-white"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Project Image Lightbox"
+            onClick={() => setLightboxOpen(false)}
+            className="fixed inset-0 z-[10000] bg-black/94 backdrop-blur-md flex flex-col items-center justify-between p-4 sm:p-6"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="text-xs font-mono tracking-widest text-white/75 bg-white/10 px-3 py-1 rounded-full shrink-0">
-                {String(activeImageIndex + 1).padStart(2, "0")} /{" "}
-                {String(allImages.length).padStart(2, "0")}
-              </span>
-              <span className="text-sm font-medium text-white/90 truncate hidden sm:inline">
-                {project.title}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setLightboxOpen(false)}
-              aria-label="Close lightbox"
-              className="w-10 h-10 rounded-full bg-white/12 hover:bg-[#9E1C22] text-white flex items-center justify-center transition-colors cursor-pointer"
+            {/* Top Bar */}
+            <div
+              className="w-full max-w-6xl flex items-center justify-between text-white shrink-0"
+              onClick={(e) => e.stopPropagation()}
             >
-              <X size={20} />
-            </button>
-          </div>
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="text-xs font-mono tracking-widest text-white/90 bg-white/15 px-3 py-1.5 rounded-full shrink-0">
+                  {String(activeImageIndex + 1).padStart(2, "0")} /{" "}
+                  {String(allImages.length).padStart(2, "0")}
+                </span>
+                <span className="text-sm font-medium text-white/90 truncate hidden sm:inline">
+                  {project.title}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(false)}
+                aria-label="Close lightbox"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#9E1C22] hover:bg-[#C81018] text-white text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer shrink-0 shadow-lg"
+              >
+                <X size={16} />
+                <span>Close</span>
+              </button>
+            </div>
 
           {/* Center Image + Arrows */}
           <div
@@ -800,7 +814,7 @@ export default function ProjectDetail() {
           {/* Bottom Thumbnail Rail */}
           {allImages.length > 1 && (
             <div
-              className="flex items-center gap-2.5 max-w-full overflow-x-auto pb-1 [scrollbar-width:thin]"
+              className="flex items-center gap-2.5 max-w-full overflow-x-auto pb-1 shrink-0 [scrollbar-width:thin]"
               onClick={(e) => e.stopPropagation()}
             >
               {allImages.map((imgUrl, idx) => (
@@ -823,8 +837,9 @@ export default function ProjectDetail() {
               ))}
             </div>
           )}
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   );
 }

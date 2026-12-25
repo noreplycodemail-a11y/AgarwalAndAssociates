@@ -434,7 +434,7 @@ export default function ServicePage() {
         </>
       ) : (
         /* ==================== ALL SERVICES LISTING VIEW ==================== */
-        <section className="relative py-14 md:py-18 lg:py-22">
+        <section className="relative py-10 md:py-12 lg:py-14">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
@@ -442,44 +442,6 @@ export default function ServicePage() {
           />
 
           <div className="relative z-10 container mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10">
-            {/* Editorial Index Bar */}
-            <div className="flex items-center justify-between border-b border-[#E5E0D8] pb-3.5 mb-8">
-              <div className="flex items-center gap-3">
-                <span
-                  className="inline-block w-8 h-[2px] bg-[#9E1C22]"
-                  aria-hidden="true"
-                />
-                <span className="text-[#82796E] text-xs font-medium tracking-[0.2em] uppercase">
-                  Our Expertise
-                </span>
-              </div>
-              <span className="text-[10px] sm:text-xs font-mono tracking-[0.16em] text-[#82796E]">
-                {String(services.length).padStart(2, "0")} DISCIPLINES
-              </span>
-            </div>
-
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-12">
-              <Reveal variant="up" delay={40}>
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171717] leading-[1.08]">
-                  Comprehensive Architectural{" "}
-                  <span
-                    className="italic font-bold text-[#9E1C22]"
-                    style={{
-                      fontFamily: "'Cormorant Garamond', Georgia, serif",
-                    }}
-                  >
-                    Services.
-                  </span>
-                </h2>
-              </Reveal>
-              <Reveal variant="up" delay={90}>
-                <p className="text-sm sm:text-base text-[#62605B] max-w-md leading-relaxed">
-                  End-to-end architectural solutions tailored to your vision,
-                  from concept drawings to final execution.
-                </p>
-              </Reveal>
-            </div>
-
             {/* Balanced Zero-Gap Bento Services Grid (5 items -> 3 on top + 2 wide bottom) */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6">
               {services.map((service, idx) => {

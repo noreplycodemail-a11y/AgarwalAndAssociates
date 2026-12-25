@@ -1,256 +1,443 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Users, Award, Clock, Building, MapPin, ChevronRight, ExternalLink, Plus, Briefcase, GraduationCap, WholeWord, LaptopMinimalCheck } from "lucide-react";
-import Breadcrumb from "../components/Breadcrumb";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Eye,
+  Target,
+  Gem,
+} from "lucide-react";
 import { Link } from "react-router-dom";
-import about from '../assets/about/about.jpg'
-
+import Breadcrumb from "../components/Breadcrumb";
 import DirectorSection from "../components/DirectorSection";
-export default function AboutUsPage() {
-  const [isVisible, setIsVisible] = useState(false);
-  const [activeTab, setActiveTab] = useState("vision");
-  const sectionRef = useRef(null);
-  
+import Reveal from "../components/Reveal";
+import aboutImg from "../assets/about/about.jpg";
+import principlesImg from "../assets/banner/services-twilight-villa.jpg";
+
+const GRID_STYLE = {
+  backgroundImage: `
+    linear-gradient(to right, #D8D4CD35 1px, transparent 1px),
+    linear-gradient(to bottom, #D8D4CD35 1px, transparent 1px)
+  `,
+  backgroundSize: "30px 30px",
+};
+
+const PRINCIPLES = [
+  {
+    icon: Eye,
+    title: "Our Vision",
+    desc: "To redefine architectural boundaries through timeless, human-centric design.",
+  },
+  {
+    icon: Target,
+    title: "Our Mission",
+    desc: "To deliver context-driven, sustainable and functional spaces.",
+  },
+  {
+    icon: Gem,
+    title: "Our Values",
+    desc: "Integrity, innovation, quality and long-term relationships.",
+  },
+];
+
+const STATS = [
+  { target: 27, suffix: "+", label: "Team Members", index: "01" },
+  { target: 5, suffix: "k+", label: "Completed Projects", index: "02" },
+  { target: 100, suffix: "%", label: "Client Satisfaction", index: "03" },
+  { target: 18, suffix: "", label: "Design Awards", index: "04" },
+];
+
+function CountUp({ target, suffix = "" }) {
+  const [value, setValue] = useState(0);
+  const [hasStarted, setHasStarted] = useState(false);
+  const ref = useRef(null);
+
   useEffect(() => {
-    setIsVisible(true);
-  }, []);
+    const el = ref.current;
+    if (!el) return;
 
-  const milestones = [
-    { year: "1993", title: "Firm Established", description: "Founded in Mumbai by Amit Agarwal" },
-    { year: "2005", title: "First Major Project", description: "Completed the award-winning Horizon Tower" },
-    { year: "2012", title: "International Expansion", description: "Opened our first international office in Dubai" },
-    { year: "2018", title: "Sustainability Focus", description: "Launched eco-friendly design initiative" },
-    { year: "2022", title: "Digital Transformation", description: "Pioneered VR architecture visualization" }
-  ];
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setValue(target);
+      setHasStarted(true);
+      return;
+    }
 
- 
- 
-  
-  const stats = [
-    { icon: <Users size={24} />, value: "27+", label: "Team Members" },
-    { icon: <Building size={24} />, value: "5k+", label: "Completed Projects" },
-    { icon: <LaptopMinimalCheck size={24} />, value: "100%", label: "Client Satisfaction" },
-    { icon: <Award size={24} />, value: "18", label: "Awards" }
-  ];
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasStarted) {
+          setHasStarted(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.35 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasStarted, target]);
+
+  useEffect(() => {
+    if (!hasStarted) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setValue(target);
+      return;
+    }
+
+    const duration = 1200;
+    const startTime = performance.now();
+    let rafId;
+
+    const tick = (now) => {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setValue(Math.round(eased * target));
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [hasStarted, target]);
 
   return (
-    <>
-      <Breadcrumb 
-        title="ABOUT AGARWAL & ASSOCIATES" 
-        items={[
-          { name: "About", path: "/about" },
-        ]}
+    <span ref={ref}>
+      {value}
+      {suffix}
+    </span>
+  );
+}
+
+export default function AboutUsPage() {
+  return (
+    <div
+      className="bg-[#F9F7F3] text-[#171717]"
+      style={{ fontFamily: "'Manrope', sans-serif" }}
+    >
+      {/* Keep Dark Breadcrumb Banner so transparent white floating header stays crisp */}
+      <Breadcrumb
+        title="About Agarwal & Associates"
+        items={[{ name: "About", path: "/about" }]}
       />
-    
-      <section ref={sectionRef} id="about" className="py-12 bg-neutral-50 overflow-hidden">
-        <div className="container mx-auto px-4 lg:px-8">
-          {/* Hero Section with Architectural Background */}
-          <div className="relative mb-12 rounded-2xl overflow-hidden shadow-2xl">
-            <div className="absolute inset-0 bg-black/20 z-10"></div>
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 to-transparent z-10"></div>
-            <img 
-              src={about}
-              alt="Architectural Design"
-              className="w-full h-[30rem] object-cover"
-            />
-            <div className="absolute inset-0 z-20 flex flex-col justify-center px-8 md:px-16">
-              <div className="max-w-2xl">
-                <h2 className={`text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-white transition-all duration-700 delay-200 ${isVisible ? 'opacity-100' : 'opacity-0 translate-y-6'}`}>
-                  A Legacy of <span className="text-red-500">Architectural</span> Excellence
+
+      {/* 01 / WHO WE ARE — Minimal Editorial Split */}
+      <section
+        id="about"
+        className="relative bg-[#F9F7F3] py-16 md:py-20 lg:py-24 overflow-x-clip"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={GRID_STYLE}
+        />
+
+        <div className="relative z-10 container mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-10">
+          {/* Index Bar */}
+          <div className="flex items-center justify-between border-b border-[#E5E0D8] pb-3.5 mb-12 lg:mb-16">
+            <div className="flex items-center gap-3">
+              <span
+                className="inline-block w-8 h-[2px] bg-[#9E1C22]"
+                aria-hidden="true"
+              />
+              <span className="text-[#82796E] text-xs font-medium tracking-[0.2em] uppercase">
+                Who We Are
+              </span>
+            </div>
+            <span className="text-[10px] sm:text-xs font-mono tracking-[0.16em] text-[#82796E]">
+              01 / ABOUT US
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            {/* Left Story Column */}
+            <div className="lg:col-span-6">
+              <Reveal variant="up" delay={40}>
+                <h2 className="text-3xl sm:text-4xl lg:text-[3.1rem] font-semibold tracking-[-0.025em] leading-[1.08] text-[#171717]">
+                  A Legacy of Architectural{" "}
+                  <span
+                    className="italic font-bold text-[#9E1C22]"
+                    style={{
+                      fontFamily: "'Cormorant Garamond', Georgia, serif",
+                    }}
+                  >
+                    Excellence.
+                  </span>
                 </h2>
-                <p className={`text-neutral-200 text-lg md:text-xl transition-all duration-700 delay-300 ${isVisible ? 'opacity-100' : 'opacity-0 translate-y-6'}`}>
-                  For over two decades, we've been shaping skylines and transforming spaces with our commitment to innovative design, 
-                  technical precision, and sustainable practices.
+
+                <p className="text-[15px] sm:text-base text-[#57534E] leading-[1.82] mt-6 max-w-xl">
+                  For over two decades, Agarwal &amp; Associates has been
+                  shaping thoughtful residences, commercial landmarks, and
+                  institutional campuses with a calm balance of innovative
+                  design, technical precision, and sustainable practice.
                 </p>
-                <div className={`mt-8 transition-all duration-700 delay-400 ${isVisible ? 'opacity-100' : 'opacity-0 translate-y-6'}`}>
-                  <Link to='/projects' className="px-8 py-3 bg-red-500 hover:bg-red-500 text-slate-100 font-semibold rounded-lg transition-colors shadow-lg">
-                    Our Projects
+
+                <p className="text-[15px] text-[#78716C] leading-[1.8] mt-4 max-w-xl">
+                  From first site study to final handover, our studio pairs
+                  clarity in planning with deep respect for context, light, and
+                  craftsmanship.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-5 mt-9">
+                  <Link
+                    to="/projects"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#9E1C22] hover:bg-[#82151A] text-white text-xs sm:text-sm font-semibold tracking-wide shadow-[0_12px_24px_-8px_rgba(158,28,34,0.42)] transition-all duration-200 group"
+                  >
+                    <span>Explore Projects</span>
+                    <ArrowUpRight
+                      size={16}
+                      className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </Link>
+
+                  <Link
+                    to="/about/our-team"
+                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold tracking-[0.12em] uppercase text-[#171717] hover:text-[#9E1C22] border-b border-[#171717] hover:border-[#9E1C22] pb-1 transition-colors group"
+                  >
+                    <span>Meet Our Team</span>
+                    <ArrowRight
+                      size={14}
+                      className="transition-transform group-hover:translate-x-1"
+                    />
                   </Link>
                 </div>
-              </div>
+              </Reveal>
             </div>
-          </div>
 
-      <div className={`mb-8 transition-all duration-1000 delay-400 transform ${isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
-      <div className="text-center mb-6">
-        <h3 className="text-4xl font-bold bg-gradient-to-r from-neutral-800 to-neutral-600 bg-clip-text text-transparent mb-4">Our Foundation</h3>
-        <p className="text-neutral-600 text-lg max-w-3xl mx-auto mb-6">
-          Built on strong principles and driven by innovation, our foundation represents the core values that guide every project we undertake.
-        </p>
-        <div className="w-24 h-1 bg-gradient-to-r from-red-500 to-red-600 mx-auto rounded-full"></div>
-      </div>
-      
-      <div className="bg-white rounded-2xl shadow-2xl overflow-hidden border border-neutral-100">
-        <div className="bg-gradient-to-r from-neutral-900 to-neutral-800 p-2">
-          <div className="flex flex-col sm:flex-row justify-center space-y-3 sm:space-y-0 sm:space-x-4">
-            <button 
-              onClick={() => setActiveTab("vision")}
-              className={`sm:w-auto w-full py-2 px-4 rounded-xl transition-all duration-300 flex items-center justify-center group ${
-                activeTab === "vision" 
-                  ? "bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg transform scale-105" 
-                  : "text-white hover:bg-neutral-700 hover:transform hover:scale-102"
-              }`}
-            >
-              <div className="flex items-center">
-                <div className={`w-10 h-10 rounded-full ${
-                  activeTab === "vision" ? "bg-white/20" : "bg-white/10"
-                } flex items-center justify-center mr-3 transition-all duration-300`}>
-                  <Building size={18} className="text-white" />
-                </div>
-                <span className="font-medium">Our Vision</span>
-              </div>
-            </button>
-            
-            <button 
-              onClick={() => setActiveTab("mission")}
-              className={`sm:w-auto w-full py-2 px-4 rounded-xl transition-all duration-300 flex items-center justify-center group ${
-                activeTab === "mission" 
-                  ? "bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg transform scale-105" 
-                  : "text-white hover:bg-neutral-700 hover:transform hover:scale-102"
-              }`}
-            >
-              <div className="flex items-center">
-                <div className={`w-10 h-10 rounded-full ${
-                  activeTab === "mission" ? "bg-white/20" : "bg-white/10"
-                } flex items-center justify-center mr-3 transition-all duration-300`}>
-                  <Briefcase size={18} className="text-white" />
-                </div>
-                <span className="font-medium">Our Mission</span>
-              </div>
-            </button>
-            
-            <button 
-              onClick={() => setActiveTab("values")}
-              className={`sm:w-auto w-full py-2 px-4 rounded-xl transition-all duration-300 flex items-center justify-center group ${
-                activeTab === "values" 
-                  ? "bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg transform scale-105" 
-                  : "text-white hover:bg-neutral-700 hover:transform hover:scale-102"
-              }`}
-            >
-              <div className="flex items-center">
-                <div className={`w-10 h-10 rounded-full ${
-                  activeTab === "values" ? "bg-white/20" : "bg-white/10"
-                } flex items-center justify-center mr-3 transition-all duration-300`}>
-                  <Award size={18} className="text-white" />
-                </div>
-                <span className="font-medium">Our Values</span>
-              </div>
-            </button>
-          </div>
-        </div>
-        
-        {/* Tab Content - Now below tabs */}
-        <div className="p-4 relative min-h-[400px] bg-gradient-to-br from-neutral-50 to-white">
-          <div className={`transition-all duration-500 ${activeTab === "vision" ? "opacity-100 block" : "opacity-0 hidden"}`}>
-            {/* <h3 className="text-3xl font-bold mb-6 text-neutral-800 text-center">Our Vision</h3> */}
-            <p className="text-neutral-600 mb-8 text-lg leading-relaxed text-center max-w-4xl mx-auto">
-              To redefine architectural boundaries through innovative design that harmonizes aesthetics, functionality, and sustainability,
-              creating spaces that inspire human connection and elevate experiences.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 max-w-4xl mx-auto">
-              <div className="flex items-center p-6 bg-gradient-to-r from-red-50 to-red-25 rounded-xl border border-red-100 hover:shadow-lg transition-all duration-300">
-                <div className="w-14 h-14 rounded-full bg-gradient-to-r from-red-100 to-red-200 flex items-center justify-center mr-5 shrink-0">
-                  <Building size={24} className="text-red-600" />
-                </div>
-                <div>
-                  <h4 className="font-semibold mb-2 text-neutral-800 text-lg">Design Excellence</h4>
-                  <p className="text-neutral-600">Creating spaces that merge beauty with purpose</p>
-                </div>
-              </div>
-              <div className="flex items-center p-6 bg-gradient-to-r from-red-50 to-red-25 rounded-xl border border-red-100 hover:shadow-lg transition-all duration-300">
-                <div className="w-14 h-14 rounded-full bg-gradient-to-r from-red-100 to-red-200 flex items-center justify-center mr-5 shrink-0">
-                  <Users size={24} className="text-red-600" />
-                </div>
-                <div>
-                  <h4 className="font-semibold mb-2 text-neutral-800 text-lg">Human-Centered</h4>
-                  <p className="text-neutral-600">Designing for people and their experiences</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <div className={`transition-all duration-500 ${activeTab === "mission" ? "opacity-100 block" : "opacity-0 hidden"}`}>
-            {/* <h3 className="text-3xl font-bold mb-6 text-neutral-800 text-center">Our Mission</h3> */}
-            <p className="text-neutral-600 mb-8 text-lg leading-relaxed text-center max-w-4xl mx-auto">
-              To deliver architectural solutions that exceed client expectations through collaborative processes, technical excellence, and unwavering 
-              attention to detail, while championing environmental responsibility and community engagement.
-            </p>
-            <div className="space-y-4 text-neutral-600 max-w-4xl mx-auto">
-              <div className="flex items-start p-6 bg-gradient-to-r from-red-50 to-red-25 rounded-xl border border-red-100 hover:shadow-lg transition-all duration-300">
-                <div className="mr-5 mt-1 text-red-500 shrink-0">
-                  <div className="w-8 h-8 bg-gradient-to-r from-red-200 to-red-300 rounded-full flex items-center justify-center">
-                    <Plus size={18} className="text-red-600" />
-                  </div>
-                </div>
-                <p className="text-base">Creating sustainable designs that minimize environmental impact while maximizing functionality and beauty</p>
-              </div>
-              <div className="flex items-start p-6 bg-gradient-to-r from-red-50 to-red-25 rounded-xl border border-red-100 hover:shadow-lg transition-all duration-300">
-                <div className="mr-5 mt-1 text-red-500 shrink-0">
-                  <div className="w-8 h-8 bg-gradient-to-r from-red-200 to-red-300 rounded-full flex items-center justify-center">
-                    <Plus size={18} className="text-red-600" />
-                  </div>
-                </div>
-                <p className="text-base">Fostering innovation through research and technology integration in all our architectural solutions</p>
-              </div>
-              <div className="flex items-start p-6 bg-gradient-to-r from-red-50 to-red-25 rounded-xl border border-red-100 hover:shadow-lg transition-all duration-300">
-                <div className="mr-5 mt-1 text-red-500 shrink-0">
-                  <div className="w-8 h-8 bg-gradient-to-r from-red-200 to-red-300 rounded-full flex items-center justify-center">
-                    <Plus size={18} className="text-red-600" />
-                  </div>
-                </div>
-                <p className="text-base">Cultivating meaningful relationships with clients and communities to create spaces that truly serve their needs</p>
-              </div>
-            </div>
-          </div>
-          
-          <div className={`transition-all duration-500 ${activeTab === "values" ? "opacity-100 block" : "opacity-0 hidden"}`}>
-            {/* <h3 className="text-3xl font-bold mb-6 text-neutral-800 text-center">Our Values</h3> */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-              <div className="p-6 bg-gradient-to-r from-red-50 to-red-25 rounded-xl border-l-4 border-red-500 hover:shadow-lg transition-all duration-300">
-                <h4 className="font-bold text-xl mb-3 text-neutral-800">Integrity</h4>
-                <p className="text-neutral-600">Maintaining the highest ethical standards in all our professional relationships and practices.</p>
-              </div>
-              <div className="p-6 bg-gradient-to-r from-red-50 to-red-25 rounded-xl border-l-4 border-red-500 hover:shadow-lg transition-all duration-300">
-                <h4 className="font-bold text-xl mb-3 text-neutral-800">Excellence</h4>
-                <p className="text-neutral-600">Striving for exceptional quality in every aspect of our design and execution process.</p>
-              </div>
-              <div className="p-6 bg-gradient-to-r from-red-50 to-red-25 rounded-xl border-l-4 border-red-500 hover:shadow-lg transition-all duration-300">
-                <h4 className="font-bold text-xl mb-3 text-neutral-800">Innovation</h4>
-                <p className="text-neutral-600">Embracing creativity and technological advancements to pioneer new architectural solutions.</p>
-              </div>
-              <div className="p-6 bg-gradient-to-r from-red-50 to-red-25 rounded-xl border-l-4 border-red-500 hover:shadow-lg transition-all duration-300">
-                <h4 className="font-bold text-xl mb-3 text-neutral-800">Sustainability</h4>
-                <p className="text-neutral-600">Prioritizing environmentally responsible design principles and practices.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+            {/* Right Framed Architectural Photo */}
+            <div className="lg:col-span-6">
+              <Reveal variant="up" delay={120}>
+                <div className="relative pl-3 pt-3 sm:pl-4 sm:pt-4">
+                  {/* Thick Crimson Top-Left Architectural L-Bracket */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 left-0 w-24 h-24 border-t-[4px] border-l-[4px] border-[#9E1C22]"
+                  />
 
-          <div className={`transition-all duration-1000 delay-1200 transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'}`}>
-            <div className="bg-gradient-to-r from-neutral-900 to-neutral-800 rounded-2xl py-16 px-8 shadow-2xl">
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-10">
-                {stats.map((stat, index) => (
-                  <div key={index} className="text-center group">
-                    <div className="w-20 h-20 rounded-2xl bg-neutral-700 flex items-center justify-center mx-auto mb-6 text-white transition-all duration-300 group-hover:scale-110 group-hover:bg-red-500/30 group-hover:rotate-6 shadow-lg">
-                      {stat.icon}
+                  <div className="relative bg-white p-2.5 sm:p-3 rounded-xl border border-[#E5E0D8] shadow-[0_24px_60px_-28px_rgba(28,25,23,0.18)]">
+                    <div className="relative aspect-[4/3] w-full rounded-lg overflow-hidden bg-[#1C1917] group">
+                      <img
+                        src={aboutImg}
+                        alt="Agarwal & Associates architectural design studio"
+                        className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
                     </div>
-                    <h4 className="text-5xl font-bold text-white mb-3 group-hover:text-red-500 transition-colors">{stat.value}</h4>
-                    <p className="text-neutral-400 uppercase tracking-wider text-sm">{stat.label}</p>
+
+                    {/* Subtle Corner Experience Tag */}
+                    <div className="absolute -bottom-5 left-6 sm:left-8 bg-white border border-[#E5E0D8] rounded-xl px-5 py-3.5 shadow-[0_14px_30px_-16px_rgba(28,25,23,0.22)] flex items-center gap-3.5">
+                      <span
+                        className="text-3xl sm:text-4xl font-bold text-[#9E1C22] leading-none"
+                        style={{
+                          fontFamily: "'Cormorant Garamond', Georgia, serif",
+                        }}
+                      >
+                        26+
+                      </span>
+                      <div className="border-l border-[#E5E0D8] pl-3.5 leading-tight">
+                        <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#171717]">
+                          Years
+                        </p>
+                        <p className="text-[11px] text-[#78716C]">
+                          Of Trusted Practice
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Reveal>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 02 / OUR PRINCIPLES — Split Visual with Diagonal Architectural Photo & Icons */}
+      <section className="relative bg-[#FAF8F4] border-y border-[#E5E0D8] overflow-hidden">
+        <div className="w-full max-w-[1480px] mx-auto grid grid-cols-1 lg:grid-cols-12">
+          {/* LEFT: Heading + Subtle Wireframe Sketch + Diagonal Sliced Photo */}
+          <div className="lg:col-span-6 relative flex flex-col justify-center bg-[#FAF8F4] sm:min-h-[420px] lg:min-h-[470px]">
+            {/* Faint Perspective Architectural Wireframe Sketch (Bottom-Left) */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 360 170"
+              fill="none"
+              className="pointer-events-none select-none hidden sm:block absolute bottom-0 left-0 w-[62%] max-w-[340px] text-[#B8B0A4]/35"
+            >
+              <path d="M0 95L135 55L290 88V170H0V95Z" stroke="currentColor" strokeWidth="1" />
+              <path d="M135 55V170M25 88V170M58 78V170M95 67V170M175 64V170M218 73V170M258 81V170" stroke="currentColor" strokeWidth="0.75" />
+              <path d="M0 120L135 88L290 112M0 146L135 124L290 140" stroke="currentColor" strokeWidth="0.75" />
+              <path d="M40 83L135 18L235 76" stroke="currentColor" strokeWidth="0.8" />
+            </svg>
+
+            {/* Left Editorial Copy */}
+            <div className="relative z-10 px-5 sm:px-10 lg:px-12 xl:px-16 py-12 sm:py-16 max-w-[380px]">
+              <Reveal variant="up" delay={40}>
+                <div className="flex items-center gap-2.5 mb-4">
+                  <span
+                    className="inline-block w-4 h-[6px] rounded-[1px] bg-[#9E1C22]"
+                    aria-hidden="true"
+                  />
+                  <span className="text-[11px] font-bold tracking-[0.18em] uppercase text-[#171717]">
+                    Our Principles
+                  </span>
+                </div>
+
+                <h2
+                  className="text-4xl sm:text-5xl xl:text-[3.35rem] font-bold tracking-[-0.02em] leading-[1.03]"
+                  style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                >
+                  <span className="block text-[#171717]">Principles That</span>
+                  <span className="block italic text-[#9E1C22]">Guide Us.</span>
+                </h2>
+
+                <p className="text-sm sm:text-[15px] text-[#57534E] leading-[1.7] mt-4 max-w-[270px]">
+                  Built on clarity, craft, and responsibility across every stage
+                  of design and execution.
+                </p>
+              </Reveal>
+            </div>
+
+            {/* Diagonal Sliced Modern Architectural Photo (Tablet/Desktop) */}
+            <div
+              className="hidden sm:block absolute inset-y-0 right-0 w-[52%] lg:w-[54%] overflow-hidden group"
+              style={{ clipPath: "polygon(38% 0%, 100% 0%, 100% 100%, 0% 100%)" }}
+            >
+              <img
+                src={principlesImg}
+                alt="Contemporary architectural villa"
+                className="w-full h-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-transparent" />
+            </div>
+
+            {/* Clean Mobile Image Strip */}
+            <div className="sm:hidden px-5 pb-8">
+              <div className="rounded-xl overflow-hidden aspect-[16/10] shadow-sm">
+                <img
+                  src={principlesImg}
+                  alt="Contemporary architectural villa"
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT: Clean Stacked Vision / Mission / Values Icon Rows */}
+          <div className="lg:col-span-6 bg-[#FAF8F4] lg:border-l border-[#E5E0D8] flex items-center">
+            <div className="w-full px-5 sm:px-10 lg:px-12 xl:px-16 py-8 sm:py-12 divide-y divide-[#E5E0D8]">
+              {PRINCIPLES.map((item, idx) => {
+                const Icon = item.icon;
+                return (
+                  <Reveal
+                    key={item.title}
+                    variant="up"
+                    delay={idx * 90}
+                    duration={650}
+                  >
+                    <div className="group py-7 first:pt-2 last:pb-2 flex items-start sm:items-center gap-5 sm:gap-6 transition-all duration-300">
+                      <span className="w-14 h-14 sm:w-[62px] sm:h-[62px] rounded-2xl bg-[#F4EBEB] text-[#9E1C22] group-hover:bg-[#9E1C22] group-hover:text-white flex items-center justify-center shrink-0 transition-all duration-300 shadow-[0_6px_18px_-10px_rgba(158,28,34,0.28)]">
+                        <Icon size={26} strokeWidth={1.6} />
+                      </span>
+
+                      <div className="min-w-0">
+                        <h3 className="text-lg sm:text-[1.25rem] font-bold text-[#171717] group-hover:text-[#9E1C22] tracking-[-0.015em] transition-colors duration-300">
+                          {item.title}
+                        </h3>
+                        <p className="text-sm sm:text-[15px] text-[#57534E] leading-relaxed mt-1 max-w-md">
+                          {item.desc}
+                        </p>
+                      </div>
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 03 / STUDIO IN NUMBERS — Clean Hairline Counter Strip */}
+      <section className="relative bg-[#F9F7F3] py-14 md:py-16 lg:py-20 border-t border-[#E5E0D8]">
+        <div className="container mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-10">
+          <Reveal variant="up" delay={50}>
+            <div className="bg-white rounded-2xl border border-[#E5E0D8] shadow-[0_18px_46px_-28px_rgba(28,25,23,0.12)] overflow-hidden">
+              <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#ECE7DF]">
+                {STATS.map((stat, idx) => (
+                  <div
+                    key={stat.label}
+                    className={`p-7 sm:p-9 lg:p-10 text-center group transition-colors hover:bg-[#FAF8F5] ${
+                      idx % 2 === 1 ? "border-l border-[#ECE7DF] lg:border-l-0" : ""
+                    }`}
+                  >
+                    <p className="text-[10px] font-mono tracking-[0.2em] text-[#A8A29E] mb-3">
+                      {stat.index}
+                    </p>
+                    <p
+                      className="text-4xl sm:text-5xl xl:text-[3.4rem] font-bold text-[#9E1C22] leading-none mb-2.5"
+                      style={{
+                        fontFamily: "'Cormorant Garamond', Georgia, serif",
+                      }}
+                    >
+                      <CountUp target={stat.target} suffix={stat.suffix} />
+                    </p>
+                    <p className="text-xs sm:text-[13px] font-medium uppercase tracking-[0.14em] text-[#57534E]">
+                      {stat.label}
+                    </p>
                   </div>
                 ))}
               </div>
-              
-              {/* <div className="mt-12 text-center">
-                <a href="#" className="inline-flex items-center text-red-500 hover:text-red-300 transition-colors text-lg font-medium">
-                  Discover our achievements <ChevronRight size={16} className="ml-1" />
-                </a>
-              </div> */}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 04 / DIRECTOR'S MESSAGE — Full-Bleed matching Home Page */}
+      <DirectorSection />
+
+      {/* Minimal Architectural Closing CTA */}
+      <section className="relative bg-[#F2EFEA] py-14 sm:py-16 border-t border-[#E5E0D8]">
+        <div className="container mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-10">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+              <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-[#9E1C22] mb-2">
+                Start A Conversation
+              </p>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-[-0.02em] text-[#171717]">
+                Ready to design something{" "}
+                <span
+                  className="italic font-bold text-[#9E1C22]"
+                  style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                >
+                  timeless?
+                </span>
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 shrink-0">
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#9E1C22] hover:bg-[#82151A] text-white text-xs sm:text-sm font-semibold tracking-wide shadow-[0_12px_24px_-8px_rgba(158,28,34,0.4)] transition-all duration-200 group"
+              >
+                <span>Contact Our Studio</span>
+                <ArrowUpRight
+                  size={16}
+                  className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </Link>
+              <Link
+                to="/projects"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-[#D8D3C9] bg-white hover:border-[#171717] text-[#171717] text-xs sm:text-sm font-semibold transition-colors"
+              >
+                <span>View Portfolio</span>
+              </Link>
             </div>
           </div>
-          <DirectorSection/>
-         </div>    
-
-        </section>        
-        </>
-  )}
+        </div>
+      </section>
+    </div>
+  );
+}

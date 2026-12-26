@@ -28,7 +28,7 @@ export default function DirectorSection() {
 
       <div className="relative z-10 container mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 xl:gap-14 items-stretch">
-          {/* LEFT: Signature Architectural Frame + Portrait + 26+ Stat */}
+          {/* LEFT: Signature Architectural Frame + Portrait + 33+ Stat */}
           <div className="lg:col-span-6 flex items-stretch">
             <Reveal variant="left" duration={800} className="w-full flex">
               <div className="relative w-full mx-auto max-w-[460px] flex flex-col justify-center pt-5 pb-7 sm:pl-6">
@@ -43,7 +43,7 @@ export default function DirectorSection() {
                   className="pointer-events-none hidden sm:block absolute right-0 top-[30%] bottom-10 w-[2px] bg-[#9E1C22]"
                 />
 
-                {/* Full-Width White Frame Containing Portrait + Floating 26+ Badge (Zero Empty Space) */}
+                {/* Full-Width White Frame Containing Portrait + Floating 33+ Badge (Zero Empty Space) */}
                 <div className="relative flex-1 flex bg-white p-3 sm:p-3.5 shadow-[0_22px_55px_-28px_rgba(28,25,23,0.22)] border border-[#E7E2D9]">
                   <Link
                     to="/about-ar-rajnish-agarwal"
@@ -60,10 +60,10 @@ export default function DirectorSection() {
                     />
                   </Link>
 
-                  {/* Floating Crisp Architectural 26+ Experience Badge (Top-Right) */}
+                  {/* Floating Crisp Architectural 33+ Experience Badge (Top-Right) */}
                   <div className="absolute -top-4 -right-3 sm:-right-5 z-20 bg-white border border-[#E5E0D8] px-4 sm:px-5 py-3 shadow-[0_14px_30px_-14px_rgba(28,25,23,0.22)] flex items-center gap-3">
                     <span className="text-2xl sm:text-[2.1rem] font-extrabold tracking-tight text-[#8B1A1F] leading-none">
-                      26+
+                      33+
                     </span>
                     <div className="border-l border-[#E5E0D8] pl-3 leading-tight">
                       <p className="text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-[#171717]">

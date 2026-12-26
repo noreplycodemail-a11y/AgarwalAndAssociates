@@ -28,9 +28,9 @@ function createPaperCut(progress, width, height) {
     "0px 0px",
   ];
 
-  // Irregular inner opening
+  // Irregular inner opening (96 pts: smooth organic edge, half the clip-path cost)
   const inner = [];
-  const points = 180;
+  const points = 96;
 
   for (let i = 0; i <= points; i++) {
     const angle = (i / points) * Math.PI * 2;
@@ -47,17 +47,17 @@ function createPaperCut(progress, width, height) {
     const x = cx + Math.cos(angle) * r;
     const y = cy + Math.sin(angle) * r;
 
-    inner.push(`${x.toFixed(2)}px ${y.toFixed(2)}px`);
+    inner.push(`${x.toFixed(1)}px ${y.toFixed(1)}px`);
   }
 
   const allPoints = [
-  ...outer,
-  ...inner,
-  inner[0],
-  "0px 0px",
-];
+    ...outer,
+    ...inner,
+    inner[0],
+    "0px 0px",
+  ];
 
-return "polygon(evenodd, " + allPoints.join(", ") + ")";
+  return "polygon(evenodd, " + allPoints.join(", ") + ")";
 }
 
 // ================= BLUEPRINT TRANSITION HOOK =================
@@ -76,125 +76,101 @@ export default function useBlueprintTransition({
 
     const mm = gsap.matchMedia();
 
-    // ================= DESKTOP ANIMATION =================
+    // ================= DESKTOP ANIMATION (CSS STICKY + NON-PINNING SCROLLTRIGGER) =================
 
     mm.add(
       "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
       () => {
-        const progress = { value: 0 };
+        const ctx = gsap.context(() => {
+          const progress = { value: 0 };
+          let lastRendered = -1;
 
-        const items = content.querySelectorAll(
-          "[data-about-reveal]"
-        );
+          const items = content.querySelectorAll("[data-about-reveal]");
 
-        let width = overlay.clientWidth;
-        let height = overlay.clientHeight;
+          let width = overlay.clientWidth;
+          let height = overlay.clientHeight;
 
-        // Update blueprint opening
-        function updateClip() {
-          const clip = createPaperCut(
-            progress.value,
-            width,
-            height
-          );
+          // Update blueprint opening
+          function updateClip(force = false) {
+            if (!force && Math.abs(progress.value - lastRendered) < 0.002) {
+              return;
+            }
+            lastRendered = progress.value;
 
-          overlay.style.clipPath = clip;
-          overlay.style.webkitClipPath = clip;
-        }
+            const clip = createPaperCut(progress.value, width, height);
+            overlay.style.clipPath = clip;
+            overlay.style.webkitClipPath = clip;
+          }
 
-        // Update dimensions on resize
-        function updateDimensions() {
-          width = overlay.clientWidth;
-          height = overlay.clientHeight;
+          // Update dimensions on resize
+          function updateDimensions() {
+            width = overlay.clientWidth;
+            height = overlay.clientHeight;
+            updateClip(true);
+          }
 
-          updateClip();
-        }
-
-        // ================= INITIAL STATE =================
-
-        gsap.set(overlay, {
-          opacity: 1,
-          visibility: "visible",
-        });
-
-        // Keep About content ready behind blueprint
-        gsap.set(items, {
-          opacity: 1,
-          y: 0,
-        });
-
-        updateDimensions();
-
-        // ================= SCROLL TIMELINE =================
-
-        const timeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: wrapper,
-
-            start: "top top",
-
-            end: () => "+=" + window.innerHeight * 1.4,
-
-            scrub: 0.6,
-
-            pin: true,
-
-            pinSpacing: true,
-
-            anticipatePin: 1,
-
-            invalidateOnRefresh: true,
-
-            onRefresh: updateDimensions,
-
-            markers: false,
-          },
-        });
-
-        // Phase 1: Show complete blueprint briefly
-        timeline.to(progress, {
-          value: 0,
-          duration: 0.15,
-          ease: "none",
-        });
-
-        // Phase 2: Center-out irregular paper opening
-        timeline.to(
-          progress,
-          {
-            value: 1,
-            duration: 0.85,
-            ease: "none",
-            onUpdate: updateClip,
-          },
-          0.15
-        );
-
-        // Hide blueprint only after full reveal
-        timeline.set(
-          overlay,
-          {
-            visibility: "hidden",
-          },
-          1
-        );
-
-        // ================= CLEANUP =================
-
-        return () => {
-          timeline.scrollTrigger?.kill();
-          timeline.kill();
-
-          overlay.style.removeProperty("clip-path");
-          overlay.style.removeProperty("-webkit-clip-path");
+          // ================= INITIAL STATE =================
 
           gsap.set(overlay, {
-            clearProps: "opacity,visibility",
+            opacity: 1,
+            visibility: "visible",
           });
 
+          // Keep About content ready behind blueprint
           gsap.set(items, {
-            clearProps: "opacity,transform",
+            opacity: 1,
+            y: 0,
           });
+
+          updateDimensions();
+
+          // ================= SCROLL TIMELINE (NO pin: true -> ZERO pin-spacer DOM conflict) =================
+
+          const timeline = gsap.timeline({
+            scrollTrigger: {
+              trigger: wrapper,
+              start: "top top",
+              end: "bottom bottom",
+              scrub: 0.5,
+              invalidateOnRefresh: true,
+              onRefresh: updateDimensions,
+              markers: false,
+            },
+          });
+
+          // Phase 1: Show complete blueprint briefly
+          timeline.to(progress, {
+            value: 0,
+            duration: 0.15,
+            ease: "none",
+          });
+
+          // Phase 2: Center-out irregular paper opening
+          timeline.to(
+            progress,
+            {
+              value: 1,
+              duration: 0.85,
+              ease: "none",
+              onUpdate: () => updateClip(false),
+            },
+            0.15
+          );
+
+          // Hide blueprint only after full reveal
+          timeline.set(
+            overlay,
+            {
+              visibility: "hidden",
+            },
+            1
+          );
+        }, wrapper);
+
+        return () => {
+          ctx.revert();
+          overlay.style.removeProperty("clip-path");
+          overlay.style.removeProperty("-webkit-clip-path");
         };
       }
     );
@@ -208,9 +184,7 @@ export default function useBlueprintTransition({
           autoAlpha: 0,
         });
 
-        const items = content.querySelectorAll(
-          "[data-about-reveal]"
-        );
+        const items = content.querySelectorAll("[data-about-reveal]");
 
         gsap.set(items, {
           opacity: 1,

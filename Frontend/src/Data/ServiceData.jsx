@@ -19,14 +19,22 @@ const ServiceData = [
         'Feasibility studies and site analysis',
         'Building code and regulatory consultation',
         'Design review and optimization',
-        'Sustainable design strategies'
+        'Sustainable design strategies',
+        '3D massing, elevations & architectural visualization',
+        'Municipal, LDA & statutory approval drawings',
+        'Vastu-aligned orientation and spatial zoning',
+        'Passive cooling, daylighting & climate response',
+        'Full working drawings & construction detailing'
       ],
       process: [
-        'Initial project assessment',
-        'Design concept development',
-        'Detailed consultation sessions',
-        'Recommendation documentation',
-        'Implementation guidance'
+        'Initial site visit & client brief assessment',
+        'Topographic survey, zoning & bye-law review',
+        'Conceptual design & massing options',
+        '3D visualization & client design sign-off',
+        'Statutory & municipal submission drawings',
+        'Detailed architectural working drawings',
+        'Structural & MEP coordination sessions',
+        'Periodic site reviews & execution guidance'
       ]
     },
     {
@@ -41,14 +49,22 @@ const ServiceData = [
         'Material and finish selection',
         'Custom furniture design',
         'Lighting design and specification',
-        'Color and texture consultation'
+        'Color and texture consultation',
+        'False ceiling, millwork & bespoke joinery details',
+        'Kitchen, wardrobe & bath spatial ergonomics',
+        'Acoustic treatment & soft furnishing curation',
+        'Art, styling & decor procurement guidance',
+        'Turnkey BOQ preparation & vendor coordination'
       ],
       process: [
-        'Space analysis and client interview',
-        'Concept board development',
-        'Material and finish selection',
-        'Detailed design documentation',
-        'Implementation oversight'
+        'Space analysis, site measurement & client interview',
+        'Mood boards, concept direction & zoning layout',
+        'Photorealistic 3D interior renders & walkthroughs',
+        'Material, finish, hardware & fixture selection',
+        'Detailed millwork, lighting & MEP working drawings',
+        'BOQ finalization & vendor/contractor alignment',
+        'On-site execution supervision & quality checks',
+        'Final styling, snagging & handover walkthrough'
       ]
     },
     {
@@ -63,14 +79,22 @@ const ServiceData = [
         'Electrical systems engineering',
         'Plumbing and sanitary engineering',
         'Fire safety systems design',
-        'Energy efficiency analysis'
+        'Energy efficiency analysis',
+        'Structural analysis, RCC & steel detailing',
+        'Seismic-resistant design & soil-foundation coordination',
+        'Rainwater harvesting, STP & drainage master plans',
+        'Solar integration & building automation readiness',
+        'Load calculations, BOQs & technical specifications'
       ],
       process: [
-        'System requirements assessment',
-        'Preliminary systems design',
-        'Coordination with architectural plans',
-        'Detailed engineering documentation',
-        'Commissioning support'
+        'Site investigation, load & requirement assessment',
+        'Preliminary structural & MEP systems concept',
+        'Integrated BIM / architectural coordination',
+        'Detailed calculations, SLDs & schematic routing',
+        'Good-for-construction (GFC) engineering drawings',
+        'Vendor submittal review & value engineering',
+        'Site inspection during core & MEP rough-ins',
+        'Testing, commissioning & handover documentation'
       ]
     },
     // {
@@ -107,14 +131,22 @@ const ServiceData = [
         'Budget management and cost control',
         'Contractor selection and coordination',
         'Schedule management and monitoring',
-        'Quality assurance and control'
+        'Quality assurance and control',
+        'Tender preparation, bid evaluation & negotiation',
+        'Bill certification & variation order verification',
+        'Material procurement tracking & site safety audits',
+        'Risk register management & weekly progress reports',
+        'Snag list resolution & final handover dossier'
       ],
       process: [
-        'Project initiation and planning',
-        'Team assembly and coordination',
-        'Progress monitoring and reporting',
-        'Issue resolution and risk management',
-        'Project closeout and evaluation'
+        'Project charter, scope & baseline budget setup',
+        'Master construction schedule & milestone planning',
+        'Tendering, contractor pre-qualification & award',
+        'Consultant, vendor & site team mobilization',
+        'Weekly progress tracking, billing & cost control',
+        'QA/QC inspections & HSE safety compliance',
+        'Issue resolution, change & risk management',
+        'Testing, snag rectification & final closeout'
       ]
     },
     {
@@ -129,14 +161,22 @@ const ServiceData = [
         'Transportation and infrastructure planning',
         'Public space and landscape design',
         'Sustainability and resilience strategies',
-        'Community engagement and participatory design'
+        'Community engagement and participatory design',
+        'Township, campus & mixed-use district layouts',
+        'FAR, density zoning & development control norms',
+        'Utility corridors, stormwater & green infrastructure',
+        'Pedestrian-first streetscapes & civic plazas',
+        'Phased implementation & feasibility roadmaps'
       ],
       process: [
-        'Site analysis and context assessment',
-        'Stakeholder consultation',
-        'Concept development and visualization',
-        'Detailed planning documentation',
-        'Implementation strategy development'
+        'Site analysis, GIS mapping & regional context study',
+        'Regulatory review, land-use & stakeholder consultation',
+        'Zoning framework & mobility network options',
+        'Concept master plan & 3D urban visualization',
+        'Infrastructure, utility & landscape integration',
+        'Phasing strategy, costing & approval documentation',
+        'Authority review coordination & plan refinement',
+        'Implementation guidelines & design control manual'
       ]
     }
   ];

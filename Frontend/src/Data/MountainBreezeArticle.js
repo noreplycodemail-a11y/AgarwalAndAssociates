@@ -24,6 +24,14 @@ const mountainBreezeArticle = {
     title: "Overall Resort Site Plan",
     description:
       "The overall site plan presents the resort in its hillside setting, illustrating the site boundary, internal circulation roads, cottage clusters, landscape areas, retaining walls, level changes and relationship with the adjoining river edge. It provides the overall spatial context for the accommodation and shared facilities.",
+    highlights: [
+      { label: "Site Boundary & Terrain", detail: "Stepped hillside contours & perimeter demarcation" },
+      { label: "Internal Circulation", detail: "Planned approach roads connecting arrival to upper clusters" },
+      { label: "Cottage Clusters", detail: "Grouped accommodation blocks oriented for hill & river views" },
+      { label: "Retaining Walls & Levels", detail: "Multi-level terrace planning engineered for sloping terrain" },
+      { label: "Landscape & Leisure", detail: "Central landscaped greens, pool deck & shared outdoor zones" },
+      { label: "River Edge Context", detail: "Direct visual and spatial relationship with the adjoining river" },
+    ],
     image: `${BASE}/image2.webp`,
     caption: "Mountain Breeze Resort – Overall Site Plan",
   },

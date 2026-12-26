@@ -112,7 +112,14 @@ export default function ProjectDetail() {
 
   const project = useMemo(() => {
     if (!Array.isArray(projectData)) return null;
-    return projectData.find((item) => item.slug === slug) || null;
+    return (
+      projectData.find(
+        (item) =>
+          item.slug === slug ||
+          item._id === slug ||
+          item.id === slug
+      ) || null
+    );
   }, [projectData, slug]);
 
   const monograph = useMemo(
@@ -132,9 +139,9 @@ export default function ProjectDetail() {
           String(item.category || "").toLowerCase() ===
             String(project.category || "").toLowerCase()
       )
-      .slice(0, 3);
+      .slice(0, 6);
 
-    if (sameCategory.length >= 3) return sameCategory;
+    if (sameCategory.length >= 6) return sameCategory;
 
     const others = projectData
       .filter(
@@ -143,7 +150,7 @@ export default function ProjectDetail() {
           String(item.category || "").toLowerCase() !==
             String(project.category || "").toLowerCase()
       )
-      .slice(0, 3 - sameCategory.length);
+      .slice(0, 6 - sameCategory.length);
 
     return [...sameCategory, ...others];
   }, [project, projectData]);
@@ -282,32 +289,8 @@ export default function ProjectDetail() {
 
           {/* Hero Content */}
           <div className="relative z-10 w-full container mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 pb-10 sm:pb-12">
-            {/* Breadcrumb + Back Link Row */}
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-              <nav
-                aria-label="Breadcrumb"
-                className="flex items-center gap-2 text-xs text-white/75 overflow-x-auto whitespace-nowrap"
-              >
-                <Link
-                  to="/"
-                  className="inline-flex items-center gap-1 hover:text-white transition-colors"
-                >
-                  <Home size={13} />
-                  <span>Home</span>
-                </Link>
-                <ChevronRight size={13} className="text-white/40 shrink-0" />
-                <Link
-                  to="/projects"
-                  className="hover:text-white transition-colors"
-                >
-                  Projects
-                </Link>
-                <ChevronRight size={13} className="text-white/40 shrink-0" />
-                <span className="text-white font-semibold truncate max-w-[200px] sm:max-w-[320px]">
-                  {project.title}
-                </span>
-              </nav>
-
+            {/* Back Link Row */}
+            <div className="flex flex-wrap items-center justify-end gap-4 mb-5">
               <Link
                 to="/projects"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.12em] uppercase text-white/90 hover:text-[#FF4D55] transition-colors group shrink-0"

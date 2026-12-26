@@ -31,6 +31,12 @@ export default function CursorLight() {
       }
     };
 
+    const scheduleFrame = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+
     const handleMove = (e) => {
       targetX = e.clientX;
       targetY = e.clientY;
@@ -41,6 +47,8 @@ export default function CursorLight() {
         curY = targetY;
         setVisibility(true);
       }
+
+      scheduleFrame();
     };
 
     const handleLeave = () => {
@@ -51,11 +59,16 @@ export default function CursorLight() {
     const handleEnter = () => {
       active = true;
       setVisibility(true);
+      scheduleFrame();
     };
 
     const animate = () => {
-      curX += (targetX - curX) * 0.14;
-      curY += (targetY - curY) * 0.14;
+      rafId = null;
+
+      const dx = targetX - curX;
+      const dy = targetY - curY;
+      curX += dx * 0.14;
+      curY += dy * 0.14;
 
       const x = curX.toFixed(1);
       const y = curY.toFixed(1);
@@ -90,19 +103,20 @@ export default function CursorLight() {
         tickRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
       }
 
-      rafId = requestAnimationFrame(animate);
+      if (active && (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25)) {
+        scheduleFrame();
+      }
     };
 
     window.addEventListener("mousemove", handleMove, { passive: true });
     document.addEventListener("mouseleave", handleLeave);
     document.addEventListener("mouseenter", handleEnter);
-    rafId = requestAnimationFrame(animate);
 
     return () => {
       window.removeEventListener("mousemove", handleMove);
       document.removeEventListener("mouseleave", handleLeave);
       document.removeEventListener("mouseenter", handleEnter);
-      if (rafId) cancelAnimationFrame(rafId);
+      if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, []);
 

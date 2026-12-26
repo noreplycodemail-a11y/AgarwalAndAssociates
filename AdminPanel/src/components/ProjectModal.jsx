@@ -181,6 +181,10 @@ const ProjectModal = ({ projectData, onClose }) => {
                   <option value="Commercial">Commercial</option>
                   <option value="Institutional">Institutional</option>
                   <option value="Urban-Planning">Urban Planning</option>
+                  <option value="Architectural-Consultant">Architectural Consultant</option>
+                  <option value="Interior-Design">Interior Design</option>
+                  <option value="Engineering-Services">Engineering Services</option>
+                  <option value="Project-Management">Project Management</option>
                 </select>
               </div>
               

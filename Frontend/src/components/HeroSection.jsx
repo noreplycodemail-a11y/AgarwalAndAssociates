@@ -1,38 +1,16 @@
-import React, {
-  useState,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-} from "react";
+import React, { useLayoutEffect, useRef } from "react";
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, Play, X } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
 import { Link } from "react-router-dom";
-import heroBg from "../assets/banner/hero-img.png";
+import heroBg from "../assets/project/b4.jpg";
 gsap.registerPlugin(ScrollTrigger);
 
-const HERO_VIDEO_URL =
-  "https://res.cloudinary.com/diz0v7rws/video/upload/v1756900382/asuyempwma2hzyrrcwid.mp4";
-
 export default function HeroSection() {
-const [isVideoOpen, setIsVideoOpen] = useState(false);
 const heroRef = useRef(null);
 const heroImageRef = useRef(null);
 const heroContentRef = useRef(null);
-
-  useEffect(() => {
-    if (!isVideoOpen) return;
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") setIsVideoOpen(false);
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isVideoOpen]);
   // ================= HERO EXIT ANIMATION =================
 
 useLayoutEffect(() => {
@@ -96,8 +74,8 @@ useLayoutEffect(() => {
 }, []);
 
   const stats = [
-    { value: "500+", label: "Projects" },
-    { value: "20+", label: "Years Experience" },
+    { value: "5k+", label: "Projects" },
+    { value: "33+", label: "Years Experience" },
     { value: "100%", label: "Client Satisfaction" },
   ];
 
@@ -122,7 +100,12 @@ useLayoutEffect(() => {
         {/* Subtle Left-to-Right Gradient Overlay for Text Readability */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#171717]/80 via-[#171717]/40 to-transparent pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-r from-[#171717]/85 via-[#171717]/48 to-[#171717]/15 pointer-events-none"
+        />
+        {/* Subtle Top/Bottom Scrim so transparent white Header stays razor-sharp against sky */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/35 pointer-events-none"
         />
 
         {/* Subtle Architectural Grid Lines Overlay */}
@@ -234,16 +217,15 @@ useLayoutEffect(() => {
                 />
               </Link>
 
-              <button
-                type="button"
-                onClick={() => setIsVideoOpen(true)}
+              <Link
+                to="/projects"
                 className="inline-flex items-center gap-3 text-white/95 hover:text-white text-sm font-medium tracking-wide group cursor-pointer transition-colors"
               >
                 <span className="w-11 h-11 rounded-full border border-white/60 group-hover:border-white flex items-center justify-center transition-colors">
                   <Play size={14} className="fill-white text-white ml-0.5" />
                 </span>
                 <span>Watch Our Work</span>
-              </button>
+              </Link>
             </div>
 
             {/* Horizontal Statistics */}
@@ -276,40 +258,6 @@ useLayoutEffect(() => {
           </div>
         </div>
       </section>
-
-      {/* Video Showcase Modal */}
-      {isVideoOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Agarwal & Associates Work Showcase Video"
-          onClick={() => setIsVideoOpen(false)}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-6"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-5xl overflow-hidden bg-black border border-white/15 shadow-2xl"
-          >
-            <button
-              type="button"
-              onClick={() => setIsVideoOpen(false)}
-              aria-label="Close video"
-              className="absolute top-3 right-3 z-10 w-10 h-10 bg-black/75 hover:bg-[#E51B23] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <X size={20} />
-            </button>
-            <video
-              src={HERO_VIDEO_URL}
-              controls
-              autoPlay
-              playsInline
-              className="w-full aspect-video object-cover bg-black"
-            >
-              Your browser does not support the video tag.
-            </video>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

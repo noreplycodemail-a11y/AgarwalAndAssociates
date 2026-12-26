@@ -6,7 +6,7 @@ import image from '../assets/team/staff 15.jpg'
       position: "Principal Architect",
       image: image,
       education: "B. Arch. C.O.A., I.I.A., I.I.I.D.",
-      experience: "26 Yrs.",
+      experience: "33+ Yrs.",
       detail: [
         {
           title: "Education & Early Achievements",

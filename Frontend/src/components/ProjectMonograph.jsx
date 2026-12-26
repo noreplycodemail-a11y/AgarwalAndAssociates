@@ -161,64 +161,113 @@ export default function ProjectMonograph({ article }) {
         </div>
       </section>
 
-      {/* 02 / Overall Resort Site Plan */}
+      {/* 02 / Overall Resort Site Plan — Balanced Split Layout (Zero Side Space) */}
       {article.sitePlan && (
         <section className="py-12 sm:py-16 bg-[#F2EFEA] border-t border-[#E5E0D8]">
           <div className="container mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-              <div>
-                <p className="text-[10.5px] font-mono tracking-[0.2em] uppercase text-[#9E1C22] mb-1.5">
-                  03 / Master Layout
-                </p>
-                <h2
-                  className="text-3xl sm:text-4xl font-bold text-[#171717]"
-                  style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-                >
-                  Overall Resort{" "}
-                  <span className="italic text-[#9E1C22]">Site Plan.</span>
-                </h2>
-              </div>
-              <p className="text-sm text-[#57534E] max-w-xl leading-relaxed">
-                {article.sitePlan.description}
-              </p>
-            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              {/* LEFT: Editorial Description + Key Spatial Highlights + Action */}
+              <div className="lg:col-span-6">
+                <Reveal variant="up" delay={40}>
+                  <p className="text-[10.5px] font-mono tracking-[0.2em] uppercase text-[#9E1C22] mb-2">
+                    03 / Master Layout
+                  </p>
+                  <h2
+                    className="text-3xl sm:text-4xl lg:text-[2.7rem] font-bold text-[#171717] leading-tight mb-5"
+                    style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                  >
+                    Overall Resort{" "}
+                    <span className="italic text-[#9E1C22]">Site Plan.</span>
+                  </h2>
+                  <p className="text-[15px] sm:text-base text-[#44403C] leading-[1.82] border-l-[3px] border-[#9E1C22] pl-5 py-0.5 mb-7">
+                    {article.sitePlan.description}
+                  </p>
 
-            <Reveal variant="up" delay={60}>
-              <button
-                type="button"
-                onClick={() =>
-                  openLightbox(
-                    [
-                      {
-                        src: article.sitePlan.image,
-                        caption: article.sitePlan.caption,
-                      },
-                    ],
-                    0
-                  )
-                }
-                className="group relative block w-full bg-white rounded-2xl border border-[#E5E0D8] p-3 sm:p-4 shadow-[0_20px_50px_-28px_rgba(28,25,23,0.16)] cursor-zoom-in text-left"
-              >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 left-0 w-7 h-7 border-t-[2.5px] border-l-[2.5px] border-[#9E1C22] rounded-tl-2xl z-10"
-                />
-                <div className="relative w-full rounded-xl overflow-hidden bg-[#FAF8F5]">
-                  <img
-                    src={article.sitePlan.image}
-                    alt={article.sitePlan.caption}
-                    loading="lazy"
-                    className="w-full max-h-[620px] object-contain mx-auto transition-transform duration-500 group-hover:scale-[1.02]"
-                  />
-                  <span className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/92 text-[#171717] group-hover:bg-[#9E1C22] group-hover:text-white flex items-center justify-center shadow-md transition-colors">
-                    <Maximize2 size={16} />
-                  </span>
-                </div>
-                <p className="mt-3 px-1 text-xs font-medium text-[#62605B]">
-                  {article.sitePlan.caption} — Click to zoom fullscreen
-                </p>
-              </button>
-            </Reveal>
+                  {Array.isArray(article.sitePlan.highlights) &&
+                    article.sitePlan.highlights.length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-8">
+                        {article.sitePlan.highlights.map((item, idx) => (
+                          <div
+                            key={item.label}
+                            className="bg-white rounded-xl border border-[#E5E0D8] p-4 shadow-[0_10px_24px_-20px_rgba(28,25,23,0.14)]"
+                          >
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="text-[10px] font-mono font-bold text-[#9E1C22]">
+                                {String(idx + 1).padStart(2, "0")}
+                              </span>
+                              <h3 className="text-xs font-bold tracking-[0.04em] text-[#171717]">
+                                {item.label}
+                              </h3>
+                            </div>
+                            <p className="text-xs text-[#62605B] leading-relaxed">
+                              {item.detail}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openLightbox(
+                        [
+                          {
+                            src: article.sitePlan.image,
+                            caption: article.sitePlan.caption,
+                          },
+                        ],
+                        0
+                      )
+                    }
+                    className="inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-[#9E1C22] hover:bg-[#82151A] text-white text-xs font-semibold tracking-[0.12em] uppercase shadow-[0_10px_22px_-8px_rgba(158,28,34,0.45)] transition-colors cursor-pointer"
+                  >
+                    <Maximize2 size={14} />
+                    <span>View Fullscreen Plan</span>
+                  </button>
+                </Reveal>
+              </div>
+
+              {/* RIGHT: Tightly Framed Site Plan Drawing (No Extra Side Margins) */}
+              <div className="lg:col-span-6">
+                <Reveal variant="up" delay={90}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openLightbox(
+                        [
+                          {
+                            src: article.sitePlan.image,
+                            caption: article.sitePlan.caption,
+                          },
+                        ],
+                        0
+                      )
+                    }
+                    className="group relative block w-full max-w-[600px] lg:ml-auto bg-white rounded-2xl border border-[#E5E0D8] p-2.5 sm:p-3 shadow-[0_20px_50px_-28px_rgba(28,25,23,0.18)] cursor-zoom-in text-left"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-0 left-0 w-7 h-7 border-t-[2.5px] border-l-[2.5px] border-[#9E1C22] rounded-tl-2xl z-10"
+                    />
+                    <div className="relative w-full rounded-xl overflow-hidden bg-[#FAF8F5]">
+                      <img
+                        src={article.sitePlan.image}
+                        alt={article.sitePlan.caption}
+                        loading="lazy"
+                        className="w-full h-auto block transition-transform duration-500 group-hover:scale-[1.02]"
+                      />
+                      <span className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/92 text-[#171717] group-hover:bg-[#9E1C22] group-hover:text-white flex items-center justify-center shadow-md transition-colors">
+                        <Maximize2 size={15} />
+                      </span>
+                    </div>
+                    <p className="mt-2.5 px-1 text-xs font-medium text-[#62605B]">
+                      {article.sitePlan.caption} — Click to zoom fullscreen
+                    </p>
+                  </button>
+                </Reveal>
+              </div>
+            </div>
           </div>
         </section>
       )}

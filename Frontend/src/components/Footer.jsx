@@ -25,11 +25,14 @@ const GRID_STYLE = {
 };
 
 const QUICK_LINKS = [
-  { label: "About Us", to: "/about" },
-  { label: "Our Services", to: "/services" },
-  { label: "Our Projects", to: "/projects" },
-  { label: "Our Blogs", to: "/blog" },
-  { label: "Contact Us", to: "/contact" },
+  { label: "Home", to: "/" },
+  { label: "Studio", to: "/about" },
+  { label: "Portfolio", to: "/projects" },
+  { label: "Expertise", to: "/services" },
+  { label: "Visual Stories", to: "/gallery" },
+  { label: "Client Voices", to: "/testimonials" },
+  { label: "Journal", to: "/blog" },
+  { label: "Let's Connect", to: "/contact" },
   { label: "Privacy Policy", to: "/privacy" },
 ];
 

@@ -21,27 +21,48 @@ const GRID_STYLE = {
   backgroundSize: "30px 30px",
 };
 
+const SERVICE_TO_PORTFOLIO_TYPE = {
+  "architectural-consultant": "Residential",
+  "interior-design": "Hospitality",
+  "engineering-services": "Industrial",
+  "project-management": "Commercial",
+  "urban-planning": "Institutional",
+};
+
+function normalizeCategoryKey(val = "") {
+  return String(val || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, "-");
+}
+
+function getProjectLink(project) {
+  const key = project?.slug || project?._id || project?.id;
+  return key ? `/project/${key}` : "/projects";
+}
+
 function getRelatedProjects(serviceId, allProjects) {
   if (!Array.isArray(allProjects) || allProjects.length === 0) return [];
   const preferredMap = {
     "urban-planning": ["urban-planning", "institutional", "commercial"],
-    "interior-design": ["residential", "commercial"],
-    "engineering-services": ["institutional", "commercial", "residential"],
-    "project-management": ["commercial", "institutional", "residential"],
-    "architectural-consultant": ["residential", "institutional", "commercial"],
+    "interior-design": ["interior-design", "residential", "commercial"],
+    "engineering-services": ["engineering-services", "institutional", "commercial", "residential"],
+    "project-management": ["project-management", "commercial", "institutional", "residential"],
+    "architectural-consultant": ["architectural-consultant", "residential", "institutional", "commercial"],
   };
-  const prefs = preferredMap[serviceId] || [];
+  const prefs = preferredMap[normalizeCategoryKey(serviceId)] || [normalizeCategoryKey(serviceId)];
 
   const matched = [];
   for (const cat of prefs) {
     for (const p of allProjects) {
+      const pKey = normalizeCategoryKey(p?.category || p?.type || p?.projectType);
       if (
-        String(p.category || "").toLowerCase() === cat &&
+        pKey === cat &&
         !matched.some((m) => (m._id || m.slug) === (p._id || p.slug))
       ) {
         matched.push(p);
       }
-      if (matched.length >= 3) return matched;
+      if (matched.length >= 6) return matched;
     }
   }
 
@@ -49,7 +70,7 @@ function getRelatedProjects(serviceId, allProjects) {
     if (!matched.some((m) => (m._id || m.slug) === (p._id || p.slug))) {
       matched.push(p);
     }
-    if (matched.length >= 3) break;
+    if (matched.length >= 6) break;
   }
 
   return matched;
@@ -352,7 +373,11 @@ export default function ServicePage() {
                   </div>
 
                   <Link
-                    to="/projects"
+                    to={
+                      SERVICE_TO_PORTFOLIO_TYPE[activeService.id]
+                        ? `/projects?type=${SERVICE_TO_PORTFOLIO_TYPE[activeService.id]}`
+                        : "/projects"
+                    }
                     className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#171717] hover:text-[#9E1C22] border-b border-[#171717] hover:border-[#9E1C22] pb-1 transition-colors group w-fit"
                   >
                     <span>Explore Portfolio</span>
@@ -367,12 +392,16 @@ export default function ServicePage() {
                   {relatedProjects.map((project, idx) => (
                     <Link
                       key={project._id || project.slug || idx}
-                      to={`/project/${project.slug}`}
+                      to={getProjectLink(project)}
                       className="group relative h-[320px] sm:h-[340px] overflow-hidden bg-[#292A2D] border border-[#D8D3C9] hover:border-[#E51B23]/80 shadow-[0_14px_34px_-22px_rgba(28,25,23,0.2)] hover:shadow-[0_22px_44px_-20px_rgba(28,25,23,0.32)] transition-all duration-300 block"
                     >
                       <img
                         src={
-                          project.mainImageUrl || project.otherImages?.[0] || ""
+                          project.mainImageUrl ||
+                          project.details?.mainImageUrl ||
+                          project.image ||
+                          project.otherImages?.[0] ||
+                          ""
                         }
                         alt={project.title}
                         loading="lazy"

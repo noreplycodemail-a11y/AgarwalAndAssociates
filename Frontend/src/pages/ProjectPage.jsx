@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowUpRight, MapPin, Check } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Breadcrumb from "../components/Breadcrumb";
 import Reveal from "../components/Reveal";
+import services from "../Data/ServiceData";
 import { fetchProjectData } from "../redux/dataSlice";
 
 const GRID_STYLE = {
@@ -19,8 +20,26 @@ const CATEGORIES = [
   { id: "Residential", name: "Residential" },
   { id: "Commercial", name: "Commercial" },
   { id: "Institutional", name: "Institutional" },
-  { id: "Urban-Planning", name: "Urban Planning" },
+  { id: "Hospitality", name: "Hospitality" },
+  { id: "Educational", name: "Educational" },
+  { id: "Industrial", name: "Industrial" },
 ];
+
+const CATEGORY_MATCHERS = {
+  hospitality:
+    /\b(resort|resorts|hotel|hotels|banquet|retreat|cottage|cottages|hospitality|lodge|guest\s?house|mountain\s?breeze|jungle\s?creek)\b/i,
+  educational:
+    /\b(academy|college|school|university|institute|iti|rgi|educational|training\s+campus|vidyalaya|campus)\b/i,
+  industrial:
+    /\b(factory|industrial|plant|warehouse|manufacturing|mill|workshop|dairy|cold\s?storage)\b/i,
+};
+
+function normalizeCategoryKey(val = "") {
+  return String(val || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, "-");
+}
 
 const BENTO_PATTERN = [
   { span: "lg:col-span-8 lg:h-[460px] aspect-[16/10] lg:aspect-auto", hero: true },
@@ -113,11 +132,29 @@ export default function ProjectPage() {
 
   const filteredProjects = useMemo(() => {
     if (activeFilter === "all") return allProjects;
-    return allProjects.filter(
-      (project) =>
-        getProjectCategory(project).toLowerCase() === activeFilter.toLowerCase()
-    );
+    const filterKey = normalizeCategoryKey(activeFilter);
+    const matcher = CATEGORY_MATCHERS[filterKey];
+    return allProjects.filter((project) => {
+      if (normalizeCategoryKey(getProjectCategory(project)) === filterKey) {
+        return true;
+      }
+      if (matcher) {
+        const text = `${project?.title || ""} ${project?.slug || ""} ${
+          project?.description || ""
+        }`;
+        return matcher.test(text);
+      }
+      return false;
+    });
   }, [allProjects, activeFilter]);
+
+  const matchedService = useMemo(() => {
+    if (activeFilter === "all") return null;
+    const filterKey = normalizeCategoryKey(activeFilter);
+    return (
+      services.find((s) => normalizeCategoryKey(s.id) === filterKey) || null
+    );
+  }, [activeFilter]);
 
   const isLoading = allProjects.length === 0 && status === "loading";
 
@@ -141,18 +178,19 @@ export default function ProjectPage() {
         />
 
         <div className="relative z-10 container mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10 xl:px-12">
-          {/* Clean Single-Line Category Filter Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D8D3C9] mb-8 lg:mb-10">
-            <div className="flex flex-nowrap items-center gap-1 sm:gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {/* Full Visible Wrapping Category Filter Bar (Zero Horizontal Slider) */}
+          <div className="border-b border-[#D8D3C9] pb-1 mb-8 lg:mb-10">
+            <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1">
               {CATEGORIES.map((category) => {
                 const active =
-                  activeFilter.toLowerCase() === category.id.toLowerCase();
+                  normalizeCategoryKey(activeFilter) ===
+                  normalizeCategoryKey(category.id);
                 return (
                   <button
                     key={category.id}
                     type="button"
                     onClick={() => handleFilterChange(category.id)}
-                    className={`relative px-2.5 xl:px-3.5 py-2.5 text-[11px] xl:text-xs font-semibold tracking-[0.1em] uppercase whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    className={`relative px-2.5 py-2 text-[11px] xl:text-xs font-semibold tracking-[0.09em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
                       active
                         ? "text-[#9E1C22]"
                         : "text-[#78716C] hover:text-[#171717]"
@@ -169,11 +207,86 @@ export default function ProjectPage() {
                 );
               })}
             </div>
-            <span className="hidden sm:inline-block text-[11px] font-mono tracking-[0.16em] text-[#82796E] pb-2.5 shrink-0">
-              {String(filteredProjects.length).padStart(2, "0")} /{" "}
-              {String(allProjects.length).padStart(2, "0")} WORKS
-            </span>
           </div>
+
+          {/* Matching Expertise Feature Card (when an Expertise filter tab is active) */}
+          {matchedService && (
+            <Reveal variant="up" delay={30} className="mb-8 lg:mb-10">
+              <div className="group relative grid grid-cols-1 lg:grid-cols-12 bg-white rounded-2xl border border-[#E5E0D8] hover:border-[#9E1C22]/45 shadow-[0_18px_46px_-28px_rgba(28,25,23,0.16)] overflow-hidden transition-colors">
+                <div className="lg:col-span-5 p-2.5 sm:p-3">
+                  <div className="relative h-full min-h-[220px] sm:min-h-[260px] rounded-xl overflow-hidden bg-[#1C1917]">
+                    <img
+                      src={matchedService.image}
+                      alt={matchedService.title}
+                      className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                    <span className="absolute bottom-3.5 left-3.5 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/92 backdrop-blur-sm text-[10px] font-bold tracking-[0.14em] uppercase text-[#171717]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#9E1C22]" />
+                      Our Expertise
+                    </span>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center gap-3.5 mb-3">
+                      <span className="w-11 h-11 rounded-xl bg-[#F4EBEB] text-[#9E1C22] flex items-center justify-center shrink-0 [&>svg]:w-5 [&>svg]:h-5 [&>svg]:mb-0">
+                        {matchedService.icon}
+                      </span>
+                      <h3
+                        className="text-2xl sm:text-3xl font-bold text-[#171717] leading-tight"
+                        style={{
+                          fontFamily: "'Cormorant Garamond', Georgia, serif",
+                        }}
+                      >
+                        {matchedService.title}
+                      </h3>
+                    </div>
+
+                    <p className="text-sm sm:text-[15px] text-[#57534E] leading-relaxed mb-5">
+                      {matchedService.description}
+                    </p>
+
+                    {Array.isArray(matchedService.features) && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-6">
+                        {matchedService.features.slice(0, 4).map((feat) => (
+                          <div
+                            key={feat}
+                            className="flex items-start gap-2.5 text-xs sm:text-[13px] text-[#44403C]"
+                          >
+                            <span className="w-4 h-4 rounded-full bg-[#9E1C22]/12 text-[#9E1C22] flex items-center justify-center shrink-0 mt-0.5">
+                              <Check size={10} strokeWidth={3} />
+                            </span>
+                            <span>{feat}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#ECE7DF]">
+                    <Link
+                      to={`/services/${matchedService.id}`}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#9E1C22] hover:bg-[#82151A] text-white text-xs font-semibold tracking-wider uppercase transition-colors group/btn"
+                    >
+                      <span>Explore Full Service</span>
+                      <ArrowUpRight
+                        size={14}
+                        className="transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                      />
+                    </Link>
+                    <Link
+                      to="/contact"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#D8D3C9] hover:border-[#171717] text-[#171717] text-xs font-semibold tracking-wider uppercase transition-colors"
+                    >
+                      <span>Request Consultation</span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          )}
 
           {/* Loading Skeleton Grid (Bento Pattern) */}
           {isLoading && (
@@ -292,19 +405,23 @@ export default function ProjectPage() {
 
           {/* Empty Filter State */}
           {!isLoading && filteredProjects.length === 0 && (
-            <div className="bg-white border border-[#E5E0D8] py-16 px-6 text-center">
-              <p className="text-lg font-semibold text-[#171717]">
-                No projects found in this category.
+            <div className="bg-white rounded-2xl border border-[#E5E0D8] py-12 px-6 text-center">
+              <p className="text-base sm:text-lg font-semibold text-[#171717]">
+                {matchedService
+                  ? `Dedicated ${matchedService.title} projects are being updated.`
+                  : "No projects found in this category."}
               </p>
               <p className="text-sm text-[#78716C] mt-1 mb-5">
-                Try switching to another filter or view our complete portfolio.
+                {matchedService
+                  ? "Explore the service details above or browse our complete project portfolio."
+                  : "Try switching to another filter or view our complete portfolio."}
               </p>
               <button
                 type="button"
                 onClick={() => handleFilterChange("all")}
                 className="px-5 py-2.5 rounded-full bg-[#9E1C22] hover:bg-[#82151A] text-white text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer"
               >
-                Show All Projects
+                Show All {allProjects.length} Projects
               </button>
             </div>
           )}

@@ -1,9 +1,14 @@
-import sustain from '../assets/blog/sustain.webp'
-import modernhome from '../assets/blog/modern-home.webp'
-import landmark from '../assets/blog/landmark.webp'
-import Facades from '../assets/blog/facades.webp'
-import workforce from '../assets/blog/workforce.webp'
-import smart from '../assets/blog/smart-home.webp'
+import b1 from '../assets/project/b1.jpg'
+import b3 from '../assets/project/b3.jpg'
+import b4 from '../assets/project/b4.jpg'
+import resort from '../assets/project/resort.png'
+
+const sustain = '/projects/mountain-breeze/image26.webp'
+const modernhome = '/projects/mountain-breeze/image36.webp'
+const landmark = b4
+const Facades = b3
+const workforce = b1
+const smart = resort
 
 const BlogData = [
   {

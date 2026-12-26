@@ -73,7 +73,9 @@ export default function Header({ onOpenConsulting }) {
         { name: "Residential", path: "/projects?type=Residential" },
         { name: "Commercial", path: "/projects?type=Commercial" },
         { name: "Institutional", path: "/projects?type=Institutional" },
-        { name: "Urban Planning", path: "/projects?type=Urban-Planning" },
+        { name: "Hospitality", path: "/projects?type=Hospitality" },
+        { name: "Educational", path: "/projects?type=Educational" },
+        { name: "Industrial", path: "/projects?type=Industrial" },
       ],
     },
     {
@@ -95,7 +97,6 @@ export default function Header({ onOpenConsulting }) {
     { name: "Visual Stories", path: "/gallery" },
     { name: "Client Voices", path: "/testimonials" },
     { name: "Journal", path: "/blog" },
-    { name: "Let's Connect", path: "/contact" },
   ];
 
   const isActive = (path) => {
@@ -256,15 +257,14 @@ export default function Header({ onOpenConsulting }) {
             </ul>
           </nav>
 
-          {/* Right: Book Free Consulting CTA */}
-          <button
-            type="button"
-            onClick={onOpenConsulting}
+          {/* Right: Let's Connect CTA */}
+          <Link
+            to="/contact"
             className="hidden lg:inline-flex items-center gap-1.5 xl:gap-2 shrink-0 px-3.5 xl:px-4 2xl:px-5 py-2 xl:py-2.5 rounded-full text-[12px] xl:text-[13px] 2xl:text-[14px] font-semibold tracking-wide bg-[#E51B23] hover:bg-[#C81018] text-white transition-colors duration-200 cursor-pointer whitespace-nowrap"
           >
             <Calendar size={14} className="shrink-0" />
-            <span>Let&apos;s Build Together</span>
-          </button>
+            <span>Let&apos;s Connect</span>
+          </Link>
 
           {/* Mobile Menu Button */}
           <button
@@ -320,7 +320,7 @@ export default function Header({ onOpenConsulting }) {
                     </button>
                     <div
                       className={`pl-4 space-y-1 overflow-hidden transition-all duration-200 ${
-                        openDropdown === item.id ? "max-h-60 py-1.5" : "max-h-0"
+                        openDropdown === item.id ? "max-h-[420px] py-1.5" : "max-h-0"
                       }`}
                     >
                       {item.dropdownItems.map((dropdownItem) => (
@@ -363,17 +363,14 @@ export default function Header({ onOpenConsulting }) {
           </ul>
 
           <div className="px-5 pb-5 pt-2">
-            <button
-              type="button"
-              onClick={() => {
-                setIsMenuOpen(false);
-                onOpenConsulting?.();
-              }}
+            <Link
+              to="/contact"
+              onClick={() => setIsMenuOpen(false)}
               className="flex items-center justify-center gap-2 w-full rounded-full bg-[#E51B23] hover:bg-[#C81018] text-white py-3 text-sm font-semibold tracking-wide transition-colors cursor-pointer"
             >
               <Calendar size={15} />
-              <span>Let&apos;s Build Together</span>
-            </button>
+              <span>Let&apos;s Connect</span>
+            </Link>
           </div>
         </div>
       </div>

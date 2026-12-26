@@ -13,6 +13,7 @@ import OurTeam from './pages/OurTeam';
 import CookieBanner from './cookie/CookieBanner';
 import Appointment from './components/Appointment';
 import CursorLight from './components/CursorLight';
+import FloatingActions from './components/FloatingActions';
 
 // Lazy loaded pages
 const BlogPage = lazy(() => import('./pages/BlogPage'));
@@ -44,6 +45,7 @@ function App() {
         isOpen={isConsultingOpen}
         onClose={() => setIsConsultingOpen(false)}
       />
+      <FloatingActions onOpenConsulting={() => setIsConsultingOpen(true)} />
         <CookieBanner />
       <ScrollToTop />
       <Suspense fallback={<Spinner />}>

@@ -49,7 +49,7 @@ export default function ProjectSection2() {
         found.add(raw.trim());
       }
     });
-    return found.size > 1 ? ["All", ...Array.from(found).slice(0, 5)] : [];
+    return found.size > 1 ? ["All", ...Array.from(found)] : [];
   }, [allProjects]);
 
   const visibleProjects = useMemo(() => {

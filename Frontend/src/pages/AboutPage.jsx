@@ -10,9 +10,9 @@ import { Link } from "react-router-dom";
 import Breadcrumb from "../components/Breadcrumb";
 import DirectorSection from "../components/DirectorSection";
 import Reveal from "../components/Reveal";
-import aboutImg from "../assets/project/b4.jpg";
-import principlesImg from "../assets/banner/services-twilight-villa.jpg";
-import statsBg from "../assets/banner/hero2-img.png";
+import principlesImg from "../assets/project/resort.png";
+import statsBg from "../assets/project/b1.jpg";
+const aboutImg = "/projects/mountain-breeze/image26.webp";
 
 const GRID_STYLE = {
   backgroundImage: `
@@ -155,7 +155,7 @@ export default function AboutUsPage() {
                 </h2>
 
                 <p className="text-[15px] sm:text-base text-[#57534E] leading-[1.82] mt-6 max-w-xl">
-                  For over two decades, Agarwal &amp; Associates has been
+                  For over three decades, Agarwal &amp; Associates has been
                   shaping thoughtful residences, commercial landmarks, and
                   institutional campuses with a calm balance of innovative
                   design, technical precision, and sustainable practice.
@@ -221,7 +221,7 @@ export default function AboutUsPage() {
                           fontFamily: "'Cormorant Garamond', Georgia, serif",
                         }}
                       >
-                        26+
+                        33+
                       </span>
                       <div className="border-l border-[#E5E0D8] pl-3.5 leading-tight">
                         <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#171717]">

@@ -9,7 +9,7 @@ const STATS = [
   {
     label: "FOUNDED",
     value: "1993",
-    sub: "Over 3 Decades",
+    sub: "33+ Years Experience",
     icon: Calendar,
   },
   {
